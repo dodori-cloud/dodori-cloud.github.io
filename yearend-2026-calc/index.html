@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 연말정산 연금저축·IRP 추가환급 계산기</title>
+<meta name="description" content="2026년 귀속 연금저축·IRP 세액공제 한도와 남은 한도, 최대 추가 환급액을 계산하는 시뮬레이터.">
+<style>
+html,body{margin:0;padding:0;background:#eef3fa;}
+.yjc-page{max-width:820px;margin:0 auto;padding:24px 14px 40px;}
+.yjc-page-head{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#17212b;margin:8px 4px 0;}
+.yjc-page-head h1{font-size:22px;letter-spacing:-0.03em;margin:0 0 6px;}
+.yjc-page-head p{font-size:14px;color:#5b6b7c;margin:0;line-height:1.6;}
+</style>
+<style>
+.yjc-calc {
+  --yjc-ink: #17212b;
+  --yjc-muted: #5b6b7c;
+  --yjc-line: #dde5ee;
+  --yjc-blue: #1d5fd6;
+  --yjc-blue-dark: #174aa8;
+  --yjc-blue-soft: #eaf1fd;
+  --yjc-green: #0b7a5b;
+  --yjc-green-soft: #e6f6f0;
+  --yjc-amber: #6f4a00;
+  --yjc-amber-soft: #fff6df;
+  --yjc-radius: 16px;
+  max-width: 760px;
+  margin: 26px auto;
+  padding: 0;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  color: var(--yjc-ink);
+  line-height: 1.55;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-align: left;
+  box-sizing: border-box;
+  word-break: keep-all;
+}
+.yjc-calc *,
+.yjc-calc *::before,
+.yjc-calc *::after { box-sizing: border-box; }
+.yjc-calc p { margin: 0 0 10px; }
+.yjc-calc h2,
+.yjc-calc h3,
+.yjc-calc h4 { margin: 0; font-family: inherit; color: inherit; }
+
+/* 머리말 */
+.yjc-head {
+  background: linear-gradient(135deg, #173d8f 0%, #1d5fd6 55%, #2f80ed 100%);
+  color: #ffffff;
+  border-radius: var(--yjc-radius);
+  padding: 22px 22px 20px;
+  margin-bottom: 12px;
+}
+.yjc-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+.yjc-head .yjc-title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+.yjc-head .yjc-sub {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.6;
+}
+.yjc-head .yjc-sub strong,
+.yjc-head .yjc-sub b { color: #ffffff; }
+
+/* 입력 카드 */
+.yjc-card {
+  background: #ffffff;
+  border: 1px solid var(--yjc-line);
+  border-radius: var(--yjc-radius);
+  padding: 20px 20px 18px;
+  box-shadow: 0 6px 22px rgba(20, 44, 90, 0.06);
+}
+.yjc-field {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  min-width: 0;
+}
+.yjc-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #14243a;
+  padding: 0;
+  margin: 0 0 8px;
+  width: 100%;
+}
+.yjc-opt { font-weight: 600; color: var(--yjc-muted); font-size: 13px; }
+.yjc-hint {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--yjc-muted);
+  margin-top: 3px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* 소득 구간 선택 */
+.yjc-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.yjc-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0;
+}
+.yjc-calc .yjc-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+}
+.yjc-option-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1.5px solid var(--yjc-line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fbfcfe;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  min-height: 62px;
+}
+.yjc-option-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1c2a3a;
+  line-height: 1.35;
+}
+.yjc-option-rate {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--yjc-muted);
+}
+.yjc-calc .yjc-option input:checked + .yjc-option-box {
+  border-color: var(--yjc-blue);
+  background: var(--yjc-blue-soft);
+  box-shadow: inset 0 0 0 1px var(--yjc-blue);
+}
+.yjc-calc .yjc-option input:checked + .yjc-option-box .yjc-option-rate {
+  color: var(--yjc-blue-dark);
+  font-weight: 700;
+}
+.yjc-calc .yjc-option input:focus-visible + .yjc-option-box {
+  outline: 2px solid var(--yjc-blue);
+  outline-offset: 2px;
+}
+
+/* 숫자 입력 */
+.yjc-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.yjc-calc .yjc-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 54px 0 14px;
+  border: 1.5px solid var(--yjc-line);
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--yjc-ink);
+  background: #ffffff;
+  text-align: right;
+  font-family: inherit;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  line-height: 1.2;
+}
+.yjc-calc .yjc-input:focus {
+  outline: none;
+  border-color: var(--yjc-blue);
+  box-shadow: 0 0 0 3px rgba(29, 95, 214, 0.15);
+}
+.yjc-calc .yjc-input::placeholder {
+  color: #a9b6c6;
+  font-weight: 500;
+  font-size: 14px;
+}
+.yjc-unit {
+  position: absolute;
+  right: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--yjc-muted);
+  pointer-events: none;
+}
+
+/* 버튼 */
+.yjc-actions {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 2px;
+}
+.yjc-btn {
+  flex: 1;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1d5fd6, #2f80ed);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 16px rgba(29, 95, 214, 0.25);
+  padding: 0 16px;
+}
+.yjc-btn:hover { filter: brightness(0.97); }
+.yjc-btn:active { transform: translateY(1px); }
+.yjc-btn:focus-visible { outline: 2px solid var(--yjc-blue-dark); outline-offset: 2px; }
+.yjc-reset {
+  flex: 0 0 auto;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--yjc-line);
+  background: #ffffff;
+  color: var(--yjc-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* 결과 */
+.yjc-result {
+  background: #ffffff;
+  border: 1px solid var(--yjc-line);
+  border-radius: var(--yjc-radius);
+  padding: 16px 16px 14px;
+  margin-top: 12px;
+  box-shadow: 0 6px 22px rgba(20, 44, 90, 0.06);
+}
+.yjc-result.yjc-is-hidden { display: none; }
+.yjc-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.yjc-kpi {
+  border-radius: 14px;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--yjc-line);
+  background: #fbfcfe;
+  min-width: 0;
+}
+.yjc-kpi-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--yjc-muted);
+  margin-bottom: 4px;
+}
+.yjc-kpi-value {
+  display: block;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #14243a;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.yjc-kpi-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--yjc-muted);
+  line-height: 1.45;
+}
+.yjc-kpi-main { background: var(--yjc-blue-soft); border-color: #c9dcfb; }
+.yjc-kpi-main .yjc-kpi-value { color: var(--yjc-blue-dark); }
+.yjc-kpi-accent { background: var(--yjc-green-soft); border-color: #bfe6d8; }
+.yjc-kpi-accent .yjc-kpi-value { color: var(--yjc-green); }
+
+.yjc-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  border: 1px solid var(--yjc-line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #ffffff;
+  margin-bottom: 12px;
+}
+.yjc-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.yjc-fact-label { font-size: 12px; color: var(--yjc-muted); font-weight: 600; }
+.yjc-fact-value { font-size: 16px; font-weight: 800; color: #17212b; letter-spacing: -0.02em; }
+.yjc-fact-note { font-style: normal; font-size: 11.5px; color: var(--yjc-muted); line-height: 1.4; }
+
+.yjc-plan {
+  border-radius: 14px;
+  border: 1px solid #c9dcfb;
+  background: #f6f9ff;
+  padding: 14px 14px 12px;
+  margin-bottom: 12px;
+}
+.yjc-h4 {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #14243a;
+  margin: 0 0 6px;
+}
+.yjc-plan-summary {
+  font-size: 13.5px;
+  color: #243447;
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+.yjc-plan-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.yjc-plan-card {
+  background: #ffffff;
+  border: 1px solid #d8e5fb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.yjc-plan-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--yjc-blue-dark);
+  letter-spacing: 0.01em;
+}
+.yjc-plan-value { font-size: 16px; font-weight: 800; color: #14243a; }
+.yjc-plan-note { font-style: normal; font-size: 11.5px; color: var(--yjc-muted); }
+.yjc-warn {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--yjc-amber-soft);
+  border: 1px solid #f0dca6;
+  color: var(--yjc-amber);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.yjc-warn.yjc-is-hidden { display: none; }
+
+/* 안내 */
+.yjc-notes {
+  border: 1px solid var(--yjc-line);
+  border-radius: var(--yjc-radius);
+  background: #fbfcfe;
+  margin-top: 12px;
+  padding: 14px 16px 12px;
+  font-size: 12.5px;
+  color: var(--yjc-muted);
+  line-height: 1.65;
+}
+.yjc-notes .yjc-h4 { font-size: 13.5px; color: #243447; margin-bottom: 8px; }
+.yjc-notes p { margin: 0 0 8px; }
+.yjc-notes ul { margin: 0; padding-left: 18px; }
+.yjc-notes li { margin: 0 0 4px; }
+.yjc-notes strong,
+.yjc-notes b { color: #33465c; }
+.yjc-formula {
+  background: #f1f5fb;
+  border: 1px solid var(--yjc-line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: #33465c;
+  margin-bottom: 8px;
+  line-height: 1.65;
+}
+
+@media (max-width: 560px) {
+  .yjc-calc { font-size: 14.5px; margin: 18px auto; }
+  .yjc-head { padding: 18px 16px 16px; }
+  .yjc-head .yjc-title { font-size: 20px; }
+  .yjc-head .yjc-sub { font-size: 13px; }
+  .yjc-card { padding: 16px 14px 14px; }
+  .yjc-options { grid-template-columns: 1fr; }
+  .yjc-kpi-grid { grid-template-columns: 1fr; }
+  .yjc-kpi-value { font-size: 22px; }
+  .yjc-facts { grid-template-columns: 1fr 1fr; padding: 11px 12px; }
+  .yjc-plan-cards { grid-template-columns: 1fr; }
+  .yjc-actions { flex-direction: column; }
+  .yjc-reset { width: 100%; height: 44px; }
+  .yjc-btn { height: 50px; }
+  .yjc-result { padding: 13px 12px 11px; }
+  .yjc-notes { padding: 12px 13px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="yjc-page">
+  <div class="yjc-page-head">
+    <h1>2026 연말정산 연금저축·IRP 추가환급 계산기</h1>
+    <p>올해 납입액을 입력하면 예상 세액공제(환급)액과 12월 31일까지 남은 한도, 최대 추가 환급액을 계산합니다.</p>
+  </div>
+<div class="yjc-calc" id="yjc-calc">
+  <div class="yjc-head">
+    <span class="yjc-badge">2026 연말정산 · 모의 계산</span>
+    <h3 class="yjc-title">연금저축·IRP 추가환급 계산기</h3>
+    <p class="yjc-sub">올해 납입액을 입력하면 <strong>예상 세액공제(환급)액</strong>과 <strong>12월 31일까지 남은 한도·최대 추가 환급액</strong>을 바로 계산해 드립니다.</p>
+  </div>
+
+  <form class="yjc-card" id="yjc-form" novalidate autocomplete="off">
+    <fieldset class="yjc-field">
+      <legend class="yjc-label">1. 소득 구간
+        <span class="yjc-hint">지방소득세 포함 세액공제율이 자동 적용됩니다.</span>
+      </legend>
+      <div class="yjc-options" role="radiogroup" aria-label="소득 구간">
+        <label class="yjc-option">
+          <input type="radio" name="yjc-income" value="16.5" data-kind="근로소득 · 총급여 5,500만원 이하" checked>
+          <span class="yjc-option-box"><span class="yjc-option-title">근로소득 · 총급여 5,500만원 이하</span><span class="yjc-option-rate">세액공제율 16.5%</span></span>
+        </label>
+        <label class="yjc-option">
+          <input type="radio" name="yjc-income" value="13.2" data-kind="근로소득 · 총급여 5,500만원 초과">
+          <span class="yjc-option-box"><span class="yjc-option-title">근로소득 · 총급여 5,500만원 초과</span><span class="yjc-option-rate">세액공제율 13.2%</span></span>
+        </label>
+        <label class="yjc-option">
+          <input type="radio" name="yjc-income" value="16.5" data-kind="종합소득 · 종합소득금액 4,500만원 이하">
+          <span class="yjc-option-box"><span class="yjc-option-title">종합소득 · 종합소득금액 4,500만원 이하</span><span class="yjc-option-rate">세액공제율 16.5%</span></span>
+        </label>
+        <label class="yjc-option">
+          <input type="radio" name="yjc-income" value="13.2" data-kind="종합소득 · 종합소득금액 4,500만원 초과">
+          <span class="yjc-option-box"><span class="yjc-option-title">종합소득 · 종합소득금액 4,500만원 초과</span><span class="yjc-option-rate">세액공제율 13.2%</span></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="yjc-field">
+      <label class="yjc-label" for="yjc-pension">2. 올해 납입한 연금저축 금액
+        <span class="yjc-hint">공제 한도 600만원 · ISA에서 전환한 금액도 포함해 입력하세요.</span>
+      </label>
+      <div class="yjc-input-wrap">
+        <input class="yjc-input" id="yjc-pension" name="yjc-pension" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 300">
+        <span class="yjc-unit">만원</span>
+      </div>
+    </div>
+
+    <div class="yjc-field">
+      <label class="yjc-label" for="yjc-irp">3. 올해 납입한 IRP 금액
+        <span class="yjc-hint">연금저축 + IRP 합산 공제 한도 900만원 · ISA 전환분 포함.</span>
+      </label>
+      <div class="yjc-input-wrap">
+        <input class="yjc-input" id="yjc-irp" name="yjc-irp" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 100">
+        <span class="yjc-unit">만원</span>
+      </div>
+    </div>
+
+    <div class="yjc-field">
+      <label class="yjc-label" for="yjc-isa">4. ISA 만기 전환 금액 <span class="yjc-opt">(선택)</span>
+        <span class="yjc-hint">만기 후 60일 안에 연금계좌로 옮긴 금액. 전환액의 10%(최대 300만원)가 합산 한도에 추가됩니다.</span>
+      </label>
+      <div class="yjc-input-wrap">
+        <input class="yjc-input" id="yjc-isa" name="yjc-isa" type="number" inputmode="numeric" min="0" step="100" placeholder="없으면 비워두세요">
+        <span class="yjc-unit">만원</span>
+      </div>
+    </div>
+
+    <div class="yjc-actions">
+      <button class="yjc-btn" id="yjc-calc-btn" type="submit">추가환급 계산하기</button>
+      <button class="yjc-reset" id="yjc-reset-btn" type="button">입력 초기화</button>
+    </div>
+  </form>
+
+  <div class="yjc-result yjc-is-hidden" id="yjc-result" aria-live="polite">
+    <div class="yjc-kpi-grid">
+      <div class="yjc-kpi yjc-kpi-main">
+        <span class="yjc-kpi-label">현재 확보한 예상 세액공제(환급)액</span>
+        <span class="yjc-kpi-value yjc-o-current">0원</span>
+        <span class="yjc-kpi-sub yjc-o-current-sub"></span>
+      </div>
+      <div class="yjc-kpi yjc-kpi-accent">
+        <span class="yjc-kpi-label">12월 31일까지 최대 추가 환급액</span>
+        <span class="yjc-kpi-value yjc-o-add">0원</span>
+        <span class="yjc-kpi-sub yjc-o-add-sub"></span>
+      </div>
+    </div>
+
+    <div class="yjc-facts">
+      <div class="yjc-fact"><span class="yjc-fact-label">적용 세액공제율</span><span class="yjc-fact-value yjc-o-rate">16.5%</span><span class="yjc-fact-note yjc-o-rate-sub"></span></div>
+      <div class="yjc-fact"><span class="yjc-fact-label">남은 공제 한도</span><span class="yjc-fact-value yjc-o-remaining">0원</span><span class="yjc-fact-note yjc-o-limit-sub"></span></div>
+      <div class="yjc-fact"><span class="yjc-fact-label">공제 대상 납입액</span><span class="yjc-fact-value yjc-o-eligible">0원</span><span class="yjc-fact-note yjc-o-eligible-sub"></span></div>
+      <div class="yjc-fact"><span class="yjc-fact-label">ISA 추가 한도</span><span class="yjc-fact-value yjc-o-isa">0원</span><span class="yjc-fact-note yjc-o-isa-sub"></span></div>
+    </div>
+
+    <div class="yjc-plan">
+      <h4 class="yjc-h4">12월 31일까지 추천 배분</h4>
+      <p class="yjc-plan-summary yjc-o-plan-summary"></p>
+      <div class="yjc-plan-cards">
+        <div class="yjc-plan-card">
+          <span class="yjc-plan-tag">연금저축</span>
+          <span class="yjc-plan-value yjc-o-plan-pension"></span>
+          <span class="yjc-plan-note yjc-o-plan-pension-sub"></span>
+        </div>
+        <div class="yjc-plan-card">
+          <span class="yjc-plan-tag">IRP</span>
+          <span class="yjc-plan-value yjc-o-plan-irp"></span>
+          <span class="yjc-plan-note yjc-o-plan-irp-sub"></span>
+        </div>
+      </div>
+      <p class="yjc-warn yjc-is-hidden yjc-o-warn"></p>
+    </div>
+  </div>
+
+  <div class="yjc-notes">
+    <h4 class="yjc-h4">계산 공식 · 꼭 확인하세요</h4>
+    <div class="yjc-formula">
+      공제 대상 납입액 = min( min(연금저축 납입액, 600만원) + IRP 납입액, 900만원 + ISA 추가 한도 )<br>
+      예상 세액공제(환급)액 = 공제 대상 납입액 × 공제율(16.5% 또는 13.2%)<br>
+      ISA 추가 한도 = ISA 만기 전환금액 × 10% (최대 300만원)
+    </div>
+    <ul>
+      <li>세액공제는 <strong>결정세액 한도 안에서만</strong> 적용됩니다. 결정세액이 0원이거나 공제액보다 적으면 환급액이 없거나 줄어들 수 있습니다.</li>
+      <li>2026년 귀속 기준 <strong>모의 계산</strong>입니다. 정확한 금액은 홈택스 연말정산 미리보기에서 확인하세요.</li>
+      <li>회사가 넣어주는 DC형 부담금, 퇴직금 전입액, 계좌 간 이전금액은 공제 대상 납입액에서 제외됩니다.</li>
+      <li>2026년 귀속 세액공제는 12월 31일 금융회사 영업마감 전 입금까지 인정됩니다.</li>
+      <li>세액공제를 받은 금액과 운용수익을 중도해지하면 16.5% 기타소득세가 부과될 수 있습니다.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+<script>
+/* 2026 연말정산 연금저축·IRP 추가환급 계산기 (의존성 없음) */
+(function () {
+  'use strict';
+
+  function toNumber(v) {
+    var n = parseFloat(v);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function toKoreanWon(won) {
+    won = Math.round(won || 0);
+    if (won === 0) return '0원';
+    var sign = won < 0 ? '-' : '';
+    won = Math.abs(won);
+    var eok = Math.floor(won / 100000000);
+    var man = Math.floor((won % 100000000) / 10000);
+    var rest = won % 10000;
+    var parts = [];
+    if (eok) parts.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) parts.push(man.toLocaleString('ko-KR') + '만');
+    if (rest) parts.push(rest.toLocaleString('ko-KR'));
+    return sign + parts.join(' ') + '원';
+  }
+
+  function commaWon(won) {
+    return Math.round(won || 0).toLocaleString('ko-KR') + '원';
+  }
+
+  /* 금액 단위: 만원. rate: 16.5 또는 13.2 */
+  function calculate(rate, pension, irp, isa) {
+    var P = Math.max(0, toNumber(pension));
+    var I = Math.max(0, toNumber(irp));
+    var S = Math.max(0, toNumber(isa));
+
+    var extraLimit = Math.min(S * 0.1, 300);              // ISA 만기 전환 추가 한도 (최대 300만원)
+    var pensionCapped = Math.min(P, 600);                 // 연금저축 단독 600만원 한도
+    var baseAfterProviso = Math.min(pensionCapped + I, 900); // 연금저축 600 + IRP 합산 900만원 한도
+    var cap = baseAfterProviso + extraLimit;              // ISA 추가 한도를 더한 최종 한도
+    var raw = P + I;                                      // 올해 납입액 합계
+    var eligible = Math.min(raw, cap);                    // 실제 공제 대상 납입액
+    var remaining = Math.max(0, 900 + extraLimit - eligible); // 남은 공제 한도
+    var pensionRoom = Math.max(0, 600 - Math.min(P, 600));    // 연금저축 남은 여지
+    var addPension = Math.min(remaining, pensionRoom);
+    var addIrp = remaining - addPension;
+    var nonDeductible = Math.max(0, raw - eligible);      // 한도를 넘어 공제되지 않는 금액
+
+    var r = rate / 100;
+    return {
+      rate: rate,
+      P: P,
+      I: I,
+      S: S,
+      extraLimit: extraLimit,
+      eligible: eligible,
+      remaining: remaining,
+      pensionRoom: pensionRoom,
+      addPension: addPension,
+      addIrp: addIrp,
+      nonDeductible: nonDeductible,
+      currentWon: Math.round(eligible * 10000 * r),
+      additionalWon: Math.round(remaining * 10000 * r),
+      maxWon: Math.round((eligible + remaining) * 10000 * r)
+    };
+  }
+
+  function fmtMan(vMan) {
+    return toKoreanWon(vMan * 10000);
+  }
+
+  function init() {
+    var root = document.getElementById('yjc-calc');
+    if (!root || root.getAttribute('data-yjc-ready') === '1') return;
+    root.setAttribute('data-yjc-ready', '1');
+
+    var form = root.querySelector('#yjc-form');
+    var result = root.querySelector('#yjc-result');
+    var pensionEl = root.querySelector('#yjc-pension');
+    var irpEl = root.querySelector('#yjc-irp');
+    var isaEl = root.querySelector('#yjc-isa');
+    var resetBtn = root.querySelector('#yjc-reset-btn');
+    if (!form || !result || !pensionEl || !irpEl || !isaEl) return;
+
+    function el(cls) { return root.querySelector('.' + cls); }
+    function setText(cls, text) { var n = el(cls); if (n) n.textContent = text; }
+
+    function getRateAndKind() {
+      var checked = root.querySelector('input[name="yjc-income"]:checked');
+      if (!checked) return { rate: 16.5, kind: '' };
+      return {
+        rate: parseFloat(checked.value) || 16.5,
+        kind: checked.getAttribute('data-kind') || ''
+      };
+    }
+
+    function render() {
+      var inc = getRateAndKind();
+      var P = toNumber(pensionEl.value);
+      var I = toNumber(irpEl.value);
+      var S = toNumber(isaEl.value);
+      var res = calculate(inc.rate, P, I, S);
+
+      var rateText = (Math.round(res.rate * 10) / 10).toFixed(1) + '%';
+      setText('yjc-o-rate', rateText);
+      setText('yjc-o-rate-sub', res.rate === 16.5 ? '소득세 15% + 지방소득세 1.5%' : '소득세 12% + 지방소득세 1.2%');
+
+      setText('yjc-o-current', toKoreanWon(res.currentWon));
+      setText('yjc-o-current-sub', '공제 대상 ' + fmtMan(res.eligible) + ' × ' + rateText + ' = ' + commaWon(res.currentWon));
+
+      setText('yjc-o-add', toKoreanWon(res.additionalWon));
+      setText('yjc-o-add-sub', '남은 한도 ' + fmtMan(res.remaining) + ' × ' + rateText + ' = ' + commaWon(res.additionalWon));
+
+      setText('yjc-o-remaining', fmtMan(res.remaining));
+      setText('yjc-o-limit-sub', '공제 한도 ' + fmtMan(900 + res.extraLimit) + ' 중 ' + fmtMan(res.eligible) + ' 사용');
+
+      setText('yjc-o-eligible', fmtMan(res.eligible));
+      setText('yjc-o-eligible-sub', '연금저축 인정 ' + fmtMan(Math.min(P, 600)) + ' + IRP 인정 ' + fmtMan(I));
+
+      setText('yjc-o-isa', fmtMan(res.extraLimit));
+      setText('yjc-o-isa-sub', S > 0 ? '전환금 ' + fmtMan(S) + '의 10% (최대 300만원)' : 'ISA 만기 전환 없음');
+
+      // 추천 배분
+      var summary;
+      if (res.remaining <= 0) {
+        summary = '이미 올해 공제 한도(' + fmtMan(900 + res.extraLimit) + ')를 모두 채웠습니다. 추가 납입 없이 최대 ' + toKoreanWon(res.maxWon) + '의 세액공제를 받을 수 있습니다.';
+      } else {
+        var parts = [];
+        if (res.addPension > 0) parts.push('연금저축에 ' + fmtMan(res.addPension));
+        if (res.addIrp > 0) parts.push('IRP에 ' + fmtMan(res.addIrp));
+        summary = parts.join(', ') + '을 더 넣으면 남은 한도 ' + fmtMan(res.remaining) + '을 모두 채워 ' + toKoreanWon(res.additionalWon) + '을 더 돌려받을 수 있습니다. (합계 최대 ' + toKoreanWon(res.maxWon) + ')';
+      }
+      setText('yjc-o-plan-summary', summary);
+
+      setText('yjc-o-plan-pension', res.addPension > 0 ? fmtMan(res.addPension) + ' 추가' : '추가 납입 없음');
+      setText('yjc-o-plan-pension-sub',
+        res.addPension > 0
+          ? '납입 ' + fmtMan(P) + ' → ' + fmtMan(P + res.addPension)
+          : (P >= 600 ? '연금저축 600만원 한도는 이미 채웠습니다' : '남은 한도가 없습니다'));
+
+      setText('yjc-o-plan-irp', res.addIrp > 0 ? fmtMan(res.addIrp) + ' 추가' : '추가 납입 없음');
+      setText('yjc-o-plan-irp-sub',
+        res.addIrp > 0
+          ? '납입 ' + fmtMan(I) + ' → ' + fmtMan(I + res.addIrp)
+          : (res.remaining <= 0 ? '남은 한도가 없습니다' : '추가 배분할 한도가 없습니다'));
+
+      var warns = [];
+      if (res.nonDeductible > 0) {
+        warns.push('현재 납입액 중 ' + fmtMan(res.nonDeductible) + '은 올해 공제 한도를 넘어 세액공제 대상이 아닙니다. (연금저축 600만원 · 합산 ' + fmtMan(900 + res.extraLimit) + ' 한도)');
+      }
+      if (S > 0 && S + 0.0001 > P + I) {
+        warns.push('ISA 만기 전환금액(' + fmtMan(S) + ')이 연금저축·IRP 납입액 합계(' + fmtMan(P + I) + ')보다 큽니다. 전환한 금액을 위 납입액에 포함해 입력했는지 확인하세요.');
+      }
+      var warnEl = el('yjc-o-warn');
+      if (warnEl) {
+        if (warns.length > 0) {
+          warnEl.textContent = warns.join(' ');
+          warnEl.classList.remove('yjc-is-hidden');
+        } else {
+          warnEl.textContent = '';
+          warnEl.classList.add('yjc-is-hidden');
+        }
+      }
+
+      result.classList.remove('yjc-is-hidden');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      render();
+    });
+
+    var liveInputs = root.querySelectorAll('.yjc-input, input[name="yjc-income"]');
+    for (var i = 0; i < liveInputs.length; i++) {
+      liveInputs[i].addEventListener('input', function () {
+        if (!result.classList.contains('yjc-is-hidden')) render();
+      });
+      liveInputs[i].addEventListener('change', function () {
+        if (!result.classList.contains('yjc-is-hidden')) render();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        form.reset();
+        pensionEl.value = '';
+        irpEl.value = '';
+        isaEl.value = '';
+        result.classList.add('yjc-is-hidden');
+      });
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.YjcCalc = { calculate: calculate, toKoreanWon: toKoreanWon, init: init };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { calculate: calculate, toKoreanWon: toKoreanWon };
+  }
+})();
+</script>
+</body>
+</html>

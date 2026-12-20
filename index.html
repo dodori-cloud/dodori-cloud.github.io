@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활 계산기 · 무료 생활 속 계산 도구</title>
+<meta name="description" content="연말정산 연금저축·IRP 추가환급 계산기 등 일상에 필요한 계산 도구를 무료로 제공합니다.">
+<meta name="theme-color" content="#173d8f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fd6'/%3E%3Crect x='16' y='12' width='32' height='40' rx='6' fill='%23fff'/%3E%3Crect x='21' y='18' width='22' height='8' rx='2' fill='%231d5fd6'/%3E%3Ccircle cx='24' cy='34' r='2.6' fill='%23172a45'/%3E%3Ccircle cx='32' cy='34' r='2.6' fill='%23172a45'/%3E%3Ccircle cx='40' cy='34' r='2.6' fill='%23172a45'/%3E%3Ccircle cx='24' cy='43' r='2.6' fill='%23172a45'/%3E%3Ccircle cx='32' cy='43' r='2.6' fill='%23172a45'/%3E%3Ccircle cx='40' cy='43' r='2.6' fill='%230b7a5b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #17212b;
+    --muted: #5b6b7c;
+    --line: #dde5ee;
+    --blue: #1d5fd6;
+    --blue-dark: #174aa8;
+    --blue-soft: #eaf1fd;
+    --bg: #eef3fa;
+    --card: #ffffff;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px; }
+
+  /* 머리말 */
+  .hero {
+    background: linear-gradient(135deg, #173d8f 0%, #1d5fd6 55%, #2f80ed 100%);
+    color: #fff;
+    padding: 56px 0 64px;
+  }
+  .hero .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .hero h1 {
+    margin: 18px 0 10px;
+    font-size: clamp(26px, 5vw, 38px);
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+  .hero p {
+    margin: 0;
+    max-width: 560px;
+    font-size: clamp(14px, 2.4vw, 16px);
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  /* 카드 목록 */
+  .tools { margin-top: -28px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 28px rgba(23, 61, 143, 0.10);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .tool-card:hover {
+    transform: translateY(-3px);
+    border-color: #b9cdf1;
+    box-shadow: 0 16px 34px rgba(23, 61, 143, 0.16);
+  }
+  .tool-card:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .tool-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .tool-tag {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    background: var(--blue-soft);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+  .tool-card h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+  }
+  .tool-card p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--muted);
+    flex: 1;
+  }
+  .tool-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tool-cta {
+    color: var(--blue);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* 안내 & 꼬리말 */
+  .notice {
+    margin: 28px 0 0;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .notice strong { color: var(--ink); }
+  footer {
+    padding: 28px 0 40px;
+    font-size: 12px;
+    color: #7b8a9a;
+    text-align: center;
+  }
+  @media (max-width: 480px) {
+    .hero { padding: 44px 0 56px; }
+    .tool-card { padding: 20px 18px 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="brand">무료 생활 계산기</span>
+    <h1>생활 속 계산을<br>간단하게</h1>
+    <p>복잡한 세금·연금 계산을 입력 몇 번으로 확인할 수 있도록 만든 무료 도구 모음입니다.</p>
+  </div>
+</header>
+
+<main class="tools wrap">
+  <div class="grid">
+    <a class="tool-card" href="yearend-2026-calc/">
+      <div class="tool-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="3" width="14" height="18" rx="2.5"></rect>
+          <line x1="8.5" y1="7.5" x2="15.5" y2="7.5"></line>
+          <line x1="8.5" y1="12" x2="8.5" y2="12.01"></line>
+          <line x1="12" y1="12" x2="12" y2="12.01"></line>
+          <line x1="15.5" y1="12" x2="15.5" y2="12.01"></line>
+          <line x1="8.5" y1="16" x2="8.5" y2="16.01"></line>
+          <line x1="12" y1="16" x2="12" y2="16.01"></line>
+          <line x1="15.5" y1="16" x2="15.5" y2="16.01"></line>
+        </svg>
+      </div>
+      <span class="tool-tag">연말정산 · 세금</span>
+      <h2>2026 연말정산<br>연금저축·IRP 추가환급 계산기</h2>
+      <p>올해 연금저축·IRP 납입액을 입력하면 예상 세액공제(환급)액과 12월 31일까지 남은 한도, 최대 추가 환급액을 계산해 줍니다.</p>
+      <div class="tool-meta">
+        <span>2026년 귀속 기준</span>
+        <span class="tool-cta">계산해 보기 →</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="notice">
+    <strong>안내</strong> · 모든 계산기는 브라우저에서만 동작하며 입력한 금액을 서버로 전송하거나 저장하지 않습니다. 계산 결과는 참고용 모의 계산이므로 실제 세액은 홈택스 연말정산 미리보기 등으로 확인하세요.
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 생활 계산기</div>
+</footer>
+</body>
+</html>
