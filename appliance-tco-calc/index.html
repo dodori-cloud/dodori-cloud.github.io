@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가전 렌탈 vs 일시불 총비용(TCO)·중도해지 위약금 계산기</title>
+<meta name="description" content="정수기·공기청정기·비데·식기세척기·매트리스의 월 렌탈료와 구매가, 필터·소모품 유지비, 할부이자, 제휴카드 할인까지 넣어 36·60·72개월 총비용(TCO)을 비교하고 중도 해지 위약금과 갈아타기 손익분기점을 계산합니다.">
+<meta name="theme-color" content="#173d8f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fd6'/%3E%3Crect x='13' y='31' width='14' height='19' rx='3' fill='%23fff'/%3E%3Crect x='37' y='15' width='14' height='35' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef3fa;
+    --card: #ffffff;
+    --card-soft: #f8fafd;
+    --field-bg: #ffffff;
+    --chip: #f1f5fb;
+    --ink: #17212b;
+    --ink-strong: #14243a;
+    --muted: #556579;
+    --line: #dbe3ed;
+    --blue: #1d5fd6;
+    --blue-dark: #174aa8;
+    --blue-soft: #eaf1fd;
+    --blue-line: #c6d9fa;
+    --on-accent: #ffffff;
+    --on-green: #ffffff;
+    --green: #0b7a5b;
+    --green-soft: #e6f6f0;
+    --green-line: #b7e3d4;
+    --amber: #6f4500;
+    --amber-soft: #fff6df;
+    --amber-line: #f0dca6;
+    --red: #b42318;
+    --red-soft: #fef3f2;
+    --red-line: #fecdca;
+    --buy: #1d5fd6;
+    --rent: #c2630a;
+    --shadow: 0 6px 22px rgba(20, 44, 90, 0.06);
+    --shadow-lg: 0 10px 28px rgba(23, 61, 143, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d141e;
+      --card: #161f2b;
+      --card-soft: #1b2533;
+      --field-bg: #111a26;
+      --chip: #1d2837;
+      --ink: #e7edf5;
+      --ink-strong: #f5f8fc;
+      --muted: #a6b6c8;
+      --line: #2a384a;
+      --blue: #6ea8ff;
+      --blue-dark: #a3c7ff;
+      --blue-soft: #1a2c47;
+      --blue-line: #2f4c75;
+      --on-accent: #0b1a30;
+      --on-green: #06231a;
+      --green: #5fd3ab;
+      --green-soft: #143128;
+      --green-line: #255645;
+      --amber: #f0c36b;
+      --amber-soft: #322710;
+      --amber-line: #5a4719;
+      --red: #ff8a7d;
+      --red-soft: #3a1b18;
+      --red-line: #6b2f29;
+      --buy: #6ea8ff;
+      --rent: #f0a94b;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+  /* 머리말 */
+  .hero {
+    background: linear-gradient(135deg, #173d8f 0%, #1d5fd6 55%, #256bd6 100%);
+    color: #ffffff;
+    padding: 40px 0 54px;
+  }
+  .hero .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .hero h1 {
+    margin: 16px 0 8px;
+    font-size: clamp(25px, 5vw, 36px);
+    line-height: 1.28;
+    letter-spacing: -0.035em;
+    color: #ffffff;
+  }
+  .hero p {
+    margin: 0;
+    max-width: 640px;
+    font-size: clamp(13.5px, 2.4vw, 15.5px);
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.65;
+  }
+
+  main.main { margin-top: -28px; padding-bottom: 8px; }
+
+  /* 공통 카드 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px 20px;
+    box-shadow: var(--shadow-lg);
+  }
+  .is-hidden { display: none !important; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .field { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-strong);
+    padding: 0;
+    margin: 0 0 8px;
+    width: 100%;
+    line-height: 1.45;
+  }
+  .label .num { color: var(--blue-dark); margin-right: 4px; }
+  .opt { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+  .hint {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  .input-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+  .input {
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--field-bg);
+    text-align: right;
+    font-family: inherit;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .input.money { padding-right: 60px; }
+  .input.num { padding-right: 44px; }
+  .input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(29, 95, 214, 0.15);
+  }
+  .input::placeholder { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .input.is-invalid { border-color: var(--red); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12); }
+  .unit {
+    position: absolute;
+    right: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .select-wrap { position: relative; }
+  .select {
+    width: 100%;
+    height: 50px;
+    padding: 0 40px 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    background-color: var(--field-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237f93a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    margin: 0;
+  }
+  .select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(29, 95, 214, 0.15);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.3;
+  }
+  .chip:hover { border-color: var(--blue); color: var(--blue-dark); }
+  .chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .chip.is-active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--on-accent);
+  }
+
+  /* 구매/렌탈 묶음 */
+  .group {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card-soft);
+    padding: 16px 14px 14px;
+    margin: 0 0 14px;
+  }
+  .group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .group-badge {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-line);
+    color: var(--blue-dark);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .group-title { display: block; font-size: 16.5px; font-weight: 800; color: var(--ink-strong); line-height: 1.35; letter-spacing: -0.02em; }
+  .group-sub { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+  .group .field { margin-bottom: 14px; }
+  .group .row2:last-of-type .field { margin-bottom: 10px; }
+  .group > .hint { margin-top: 2px; }
+
+  /* 버튼 */
+  .actions { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
+  .btn {
+    flex: 1;
+    height: 52px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1d5fd6, #256bd6);
+    color: #ffffff;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 16px rgba(29, 95, 214, 0.25);
+    padding: 0 16px;
+  }
+  .btn:hover { filter: brightness(0.97); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 2px; }
+  .btn-reset {
+    flex: 0 0 auto;
+    height: 52px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .field-error {
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    border: 1px solid var(--red-line);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* 결과 */
+  .result { margin-top: 14px; scroll-margin-top: 12px; }
+  .verdict {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--green);
+  }
+  .verdict.is-tie { border-left-color: var(--muted); }
+  .verdict-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--on-green);
+    line-height: 1.5;
+  }
+  .verdict.is-tie .verdict-badge { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+  .verdict-period { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .verdict-title {
+    margin: 0 0 4px;
+    font-size: clamp(18px, 4.2vw, 23px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-strong);
+    line-height: 1.4;
+  }
+  .verdict-sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .tco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .tco-card {
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 15px 13px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .tco-card.is-winner { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+  .tco-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .tco-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-line);
+    color: var(--blue-dark);
+    line-height: 1.5;
+  }
+  .tco-card .tco-pill { background: var(--card); }
+  .tco-name { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .tco-win {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--on-green);
+    line-height: 1.5;
+  }
+  .tco-total-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .tco-total {
+    font-size: clamp(23px, 4.8vw, 29px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-strong);
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .tco-card.is-winner .tco-total { color: var(--green); }
+  .tco-monthly { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tco-monthly b { color: var(--ink-strong); font-weight: 800; }
+  .tco-rows { margin: 11px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 6px; }
+  .tco-rows > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .tco-rows dt { font-size: 12.5px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+  .tco-rows dd { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink-strong); text-align: right; letter-spacing: -0.01em; line-height: 1.4; white-space: nowrap; }
+  .tco-rows .row-strong { border-top: 1px solid var(--line); padding-top: 7px; margin-top: 2px; }
+  .tco-rows .row-strong dt { color: var(--ink); font-weight: 700; }
+  .tco-rows .row-strong dd { color: var(--blue-dark); }
+  .tco-card.is-winner .tco-rows .row-strong dd { color: var(--green); }
+  .tco-rows .is-negative dd { color: var(--green); }
+
+  .banner {
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+    border: 1px solid transparent;
+  }
+  .banner b { font-weight: 800; }
+  .banner-warn { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+  .banner-info { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue-dark); }
+
+  /* 36·60·72 막대 */
+  .bars-card, .sim-card, .copy-card, .guide-card, .notes {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 20px 18px;
+    box-shadow: var(--shadow);
+    margin-top: 14px;
+  }
+  .bars-card h2, .sim-card h2, .copy-card h2, .guide-card h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-strong);
+    line-height: 1.4;
+  }
+  .bars-lead, .sim-lead, .copy-lead, .guide-lead { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .bars { display: grid; gap: 10px; }
+  .hbar-group {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 13px 11px;
+    background: var(--card-soft);
+  }
+  .hbar-group.is-current { border-color: var(--blue-line); background: var(--blue-soft); }
+  .hbar-title { font-size: 14.5px; font-weight: 800; color: var(--ink-strong); margin-bottom: 8px; line-height: 1.4; }
+  .hbar-cur {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--on-accent);
+    vertical-align: 2px;
+  }
+  .hbar-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .hbar-label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .hbar-track { height: 13px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 999px; min-width: 6px; }
+  .hbar-buy { background: var(--buy); }
+  .hbar-rent { background: var(--rent); }
+  .hbar-val { font-size: 12.5px; font-weight: 800; color: var(--ink-strong); white-space: nowrap; text-align: right; letter-spacing: -0.01em; }
+  .hbar-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .hbar-note b { color: var(--ink-strong); font-weight: 800; }
+
+  /* 위약금 시뮬레이터 */
+  .sim-slider-field { margin-bottom: 14px; }
+  .sim-elapsed-val { color: var(--blue-dark); font-weight: 800; }
+  .range { width: 100%; margin: 4px 0 2px; accent-color: var(--blue); height: 28px; cursor: pointer; }
+  .sim-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .sim-card .group { background: var(--card-soft); }
+
+  .sim-main {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card-soft);
+    padding: 14px 14px 12px;
+    margin-top: 4px;
+  }
+  .sim-main-label { font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+  .sim-big {
+    font-size: clamp(24px, 5.4vw, 31px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-strong);
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .sim-sub { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+  .band-rows { display: grid; gap: 6px; margin-top: 8px; }
+  .band-row { display: grid; grid-template-columns: 38px 1fr auto auto; gap: 8px; align-items: center; }
+  .band-pct { font-size: 12.5px; font-weight: 800; color: var(--ink-strong); }
+  .band-bar { height: 10px; border-radius: 999px; background: var(--chip); overflow: hidden; display: block; }
+  .band-bar i { display: block; height: 100%; background: var(--amber); border-radius: 999px; }
+  .band-amt { font-size: 12.5px; font-weight: 800; color: var(--ink-strong); white-space: nowrap; }
+  .band-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--on-accent);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .band-tag.is-off { visibility: hidden; }
+  .sim-note { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
+  .sim-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .sim-opt {
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+    background: var(--card-soft);
+    min-width: 0;
+    position: relative;
+  }
+  .sim-opt.is-best { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+  .sim-opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+  .sim-opt-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .sim-opt-name { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .sim-opt-tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--on-green);
+    line-height: 1.5;
+  }
+  .sim-opt-amt { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink-strong); line-height: 1.3; }
+  .sim-opt.is-best .sim-opt-amt { color: var(--green); }
+  .sim-opt-sub { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 3px; }
+
+  .sim-verdict {
+    margin-top: 12px;
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--green-line);
+    background: var(--green-soft);
+  }
+  .sim-verdict-title { margin: 0 0 3px; font-size: 15px; font-weight: 800; color: var(--ink-strong); line-height: 1.45; letter-spacing: -0.02em; }
+  .sim-verdict-sub { margin: 0; font-size: 12.5px; color: var(--ink); line-height: 1.65; }
+
+  /* 복사 */
+  .copy-preview {
+    margin: 0 0 12px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .btn-copy {
+    width: 100%;
+    height: 48px;
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-copy:hover { filter: brightness(0.97); }
+  .btn-copy:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 2px; }
+  .copy-status { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--green); min-height: 1.4em; }
+
+  /* 가이드 */
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .guide-col { border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; background: var(--card-soft); min-width: 0; }
+  .guide-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--blue-dark);
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-line);
+    border-radius: 999px;
+    padding: 2px 9px;
+    margin-bottom: 8px;
+  }
+  .guide-col ul { margin: 0; padding-left: 17px; }
+  .guide-col li { font-size: 13px; line-height: 1.6; color: var(--ink); margin-bottom: 6px; }
+  .guide-col li:last-child { margin-bottom: 0; }
+  .guide-col strong { color: var(--ink-strong); font-weight: 800; }
+
+  /* CTA */
+  .cta-card {
+    background: linear-gradient(135deg, #173d8f 0%, #1d5fd6 60%, #256bd6 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 20px 18px;
+    margin-top: 14px;
+    box-shadow: var(--shadow-lg);
+  }
+  .cta-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); }
+  .cta-card h2 { margin: 4px 0 6px; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; line-height: 1.4; }
+  .cta-card p { margin: 0 0 14px; font-size: 13.5px; color: rgba(255, 255, 255, 0.92); line-height: 1.65; }
+  .cta-links { display: grid; gap: 8px; }
+  .cta-linkbtn {
+    display: block;
+    background: #ffffff;
+    color: #174aa8;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 14px;
+    border-radius: 12px;
+    line-height: 1.4;
+  }
+  .cta-linkbtn:hover { filter: brightness(0.96); }
+  .cta-linkbtn:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+
+  /* 안내 */
+  .notes {
+    background: var(--card-soft);
+    padding: 16px 18px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.7;
+    box-shadow: none;
+  }
+  .notes h2 { font-size: 14.5px; font-weight: 800; color: var(--ink-strong); margin: 0 0 8px; }
+  .formula {
+    background: var(--chip);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.75;
+  }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li { margin: 0 0 5px; }
+  .notes strong { color: var(--ink-strong); }
+
+  footer.site { text-align: center; padding: 22px 0 36px; font-size: 12px; color: var(--muted); }
+  footer.site a { color: var(--blue-dark); text-underline-offset: 3px; }
+
+  @media (max-width: 680px) {
+    .hero { padding: 32px 0 48px; }
+    .card { padding: 18px 15px 16px; }
+    .row2 { grid-template-columns: 1fr; gap: 0; }
+    .group { padding: 14px 12px 12px; }
+    .group .field { margin-bottom: 14px; }
+    .tco-grid { grid-template-columns: 1fr; }
+    .sim-options { grid-template-columns: 1fr; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .actions { flex-direction: column; }
+    .btn-reset { width: 100%; height: 44px; }
+    .btn { height: 50px; }
+    .verdict { padding: 15px 14px 13px; }
+    .bars-card, .sim-card, .copy-card, .guide-card { padding: 17px 14px 15px; }
+    .notes { padding: 14px 14px 10px; }
+    .hbar-row { grid-template-columns: 40px 1fr auto; gap: 6px; }
+    .band-row { grid-template-columns: 34px 1fr auto auto; gap: 6px; }
+  }
+  @media (max-width: 360px) {
+    .hbar-row { grid-template-columns: 1fr auto; }
+    .hbar-track { grid-column: 1 / -1; grid-row: 2; }
+    .band-row { grid-template-columns: 32px 1fr auto; }
+    .band-tag { grid-column: 3; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="brand">무료 생활 계산기 · 가전 TCO·위약금</span>
+    <h1>가전 렌탈 vs 일시불<br>총비용(TCO)·위약금 계산기</h1>
+    <p>월 렌탈료, 구매가, 필터·소모품 유지비, 할부이자, 제휴카드 할인까지 넣어 36·60·72개월 총비용을 비교하고, 약정 중 해지 위약금과 “지금 갈아타기” 손익분기점까지 계산합니다.</p>
+  </div>
+</header>
+
+<main class="wrap main">
+  <form class="card" id="tco-form" novalidate autocomplete="off">
+    <div class="field">
+      <span class="label" id="tco-preset-label"><span class="num">1.</span>가전 유형 <span class="opt">(예시값 채우기)</span></span>
+      <div class="chips" id="tco-presets" role="group" aria-labelledby="tco-preset-label">
+        <button class="chip is-active" type="button" data-preset="purifier" aria-pressed="true">정수기</button>
+        <button class="chip" type="button" data-preset="airpurifier" aria-pressed="false">공기청정기</button>
+        <button class="chip" type="button" data-preset="bidet" aria-pressed="false">비데</button>
+        <button class="chip" type="button" data-preset="dishwasher" aria-pressed="false">식기세척기</button>
+        <button class="chip" type="button" data-preset="mattress" aria-pressed="false">매트리스</button>
+        <button class="chip" type="button" data-preset="custom" aria-pressed="false">직접 입력</button>
+      </div>
+      <span class="hint" id="tco-preset-hint">정수기 예시값이 채워져 있습니다. 유형별 숫자는 시중 조건을 참고한 임의 예시이니 계약서·견적서의 실제 숫자로 바꾸세요.</span>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label class="label" for="tco-months"><span class="num">2.</span>비교 기간 <span class="opt">(총 사용 개월)</span></label>
+        <div class="input-wrap">
+          <input class="input num" id="tco-months" type="text" inputmode="numeric" maxlength="3" value="60">
+          <span class="unit">개월</span>
+        </div>
+        <div class="chips" aria-label="자주 쓰는 비교 기간">
+          <button class="chip" type="button" data-months="36">36개월</button>
+          <button class="chip" type="button" data-months="60">60개월</button>
+          <button class="chip" type="button" data-months="72">72개월</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="tco-mandatory"><span class="num">3.</span>렌탈 의무약정 기간</label>
+        <div class="select-wrap">
+          <select class="select" id="tco-mandatory">
+            <option value="12">12개월</option>
+            <option value="24">24개월</option>
+            <option value="36">36개월</option>
+            <option value="48">48개월</option>
+            <option value="60" selected>60개월</option>
+            <option value="72">72개월</option>
+          </select>
+        </div>
+        <span class="hint">비교 기간이 약정보다 짧으면 중도 해지 위약금을 포함하고, 길면 같은 월 렌탈료가 계속된다고 가정합니다.</span>
+      </div>
+    </div>
+
+    <section class="group" aria-label="일시불 구매 조건">
+      <div class="group-head">
+        <span class="group-badge" aria-hidden="true">A</span>
+        <span>
+          <span class="group-title">일시불 구매</span>
+          <span class="group-sub">직접 사서 쓰는 경우</span>
+        </span>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="label" for="tco-price">구매가</label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-price" type="text" inputmode="numeric" value="890,000">
+            <span class="unit">원</span>
+          </div>
+          <span class="hint">배송·설치비까지 포함한 실제 결제가.</span>
+        </div>
+        <div class="field">
+          <label class="label" for="tco-upkeep">연 유지비 <span class="opt">(필터·소모품·AS·전기)</span></label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-upkeep" type="text" inputmode="numeric" value="150,000">
+            <span class="unit">원/년</span>
+          </div>
+          <span class="hint">1년에 드는 소모품·전기·점검 비용 합계.</span>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="label" for="tco-installments">할부 개월 <span class="opt">(선택)</span></label>
+          <div class="select-wrap">
+            <select class="select" id="tco-installments">
+              <option value="0" selected>일시불 (이자 없음)</option>
+              <option value="6">6개월 할부</option>
+              <option value="12">12개월 할부</option>
+              <option value="18">18개월 할부</option>
+              <option value="24">24개월 할부</option>
+              <option value="36">36개월 할부</option>
+              <option value="48">48개월 할부</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="tco-rate">연 할부 수수료율 <span class="opt">(선택)</span></label>
+          <div class="input-wrap">
+            <input class="input num" id="tco-rate" type="text" inputmode="decimal" maxlength="5" value="5.9">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+      <span class="hint">할부 개월을 고르면 카드사 할부 수수료(원금잔액 기준 간이 계산)를 구매 비용에 더합니다. 일시불이면 무시됩니다.</span>
+    </section>
+
+    <section class="group" aria-label="렌탈 조건">
+      <div class="group-head">
+        <span class="group-badge" aria-hidden="true">B</span>
+        <span>
+          <span class="group-title">렌탈</span>
+          <span class="group-sub">빌려 쓰는 경우</span>
+        </span>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="label" for="tco-rent">월 렌탈료</label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-rent" type="text" inputmode="numeric" value="29,900">
+            <span class="unit">원/월</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="tco-signup">등록·설치비</label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-signup" type="text" inputmode="numeric" value="0">
+            <span class="unit">원</span>
+          </div>
+          <span class="hint">계약 때 한 번 내는 비용. 면제라면 0원.</span>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="label" for="tco-endfee">만기 인수비·폐기비</label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-endfee" type="text" inputmode="numeric" value="0">
+            <span class="unit">원</span>
+          </div>
+          <span class="hint">약정 만료 때 소유권 인수·반납에 드는 비용(보통 0원).</span>
+        </div>
+        <div class="field">
+          <label class="label" for="tco-card">제휴카드 월 할인</label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-card" type="text" inputmode="numeric" value="10,000">
+            <span class="unit">원/월</span>
+          </div>
+          <span class="hint">없으면 0원. 조건을 못 채우면 할인은 0원으로 봐야 합니다.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="tco-spend">제휴카드 전월 실적 조건 <span class="opt">(선택)</span></label>
+        <div class="input-wrap">
+          <input class="input money" id="tco-spend" type="text" inputmode="numeric" value="300,000">
+          <span class="unit">원/월</span>
+        </div>
+        <span class="hint">이 금액을 매달 써야 할인이 유지됩니다. 결과에선 할인을 못 받는 경우도 함께 보여 줍니다.</span>
+      </div>
+    </section>
+
+    <p class="field-error is-hidden" id="tco-error" role="alert"></p>
+    <div class="actions">
+      <button class="btn" id="tco-submit" type="submit">총비용·위약금 계산하기</button>
+      <button class="btn-reset" id="tco-reset" type="button">입력 초기화</button>
+    </div>
+  </form>
+
+  <section class="result is-hidden" id="tco-result" aria-live="polite">
+    <div class="verdict" id="tco-verdict">
+      <div class="verdict-top">
+        <span class="verdict-badge" data-out="verdict-badge">렌탈이 유리</span>
+        <span class="verdict-period" data-out="verdict-period">60개월 총비용 기준</span>
+      </div>
+      <p class="verdict-title" data-out="verdict-title"></p>
+      <p class="verdict-sub" data-out="verdict-sub"></p>
+    </div>
+
+    <div class="tco-grid">
+      <article class="tco-card" id="tco-card-buy" aria-label="일시불 구매 총비용">
+        <div class="tco-head">
+          <span class="tco-pill">일시불·할부</span>
+          <span class="tco-name">사서 쓰기</span>
+          <span class="tco-win is-hidden" id="tco-win-buy">유리</span>
+        </div>
+        <div class="tco-total-label">총비용 (TCO)</div>
+        <div class="tco-total" data-out="p-total">0원</div>
+        <div class="tco-monthly">월 환산 <b data-out="p-monthly">0원</b></div>
+        <dl class="tco-rows">
+          <div><dt>구매가</dt><dd data-out="p-price">—</dd></div>
+          <div><dt data-out="p-interest-label">할부 수수료</dt><dd data-out="p-interest">—</dd></div>
+          <div><dt data-out="p-upkeep-label">유지비</dt><dd data-out="p-upkeep">—</dd></div>
+          <div class="row-strong"><dt>합계</dt><dd data-out="p-sum">—</dd></div>
+        </dl>
+      </article>
+
+      <article class="tco-card" id="tco-card-rent" aria-label="렌탈 총비용">
+        <div class="tco-head">
+          <span class="tco-pill">렌탈</span>
+          <span class="tco-name">빌려 쓰기</span>
+          <span class="tco-win is-hidden" id="tco-win-rent">유리</span>
+        </div>
+        <div class="tco-total-label">총비용 (TCO)</div>
+        <div class="tco-total" data-out="r-total">0원</div>
+        <div class="tco-monthly">월 환산 <b data-out="r-monthly">0원</b></div>
+        <dl class="tco-rows">
+          <div><dt data-out="r-rent-label">렌탈료</dt><dd data-out="r-rent">—</dd></div>
+          <div data-row="r-discount-row" class="is-negative"><dt>제휴카드 할인</dt><dd data-out="r-discount">—</dd></div>
+          <div><dt>등록·설치비</dt><dd data-out="r-signup">—</dd></div>
+          <div data-row="r-end-row"><dt>만기 인수비·폐기비</dt><dd data-out="r-end">—</dd></div>
+          <div data-row="r-penalty-row"><dt>중도 해지 위약금 (공정위 기준)</dt><dd data-out="r-penalty">—</dd></div>
+          <div data-row="r-removal-row"><dt>철거·회수비</dt><dd data-out="r-removal">—</dd></div>
+          <div data-row="r-waived-row"><dt>면제 등록·설치비 반환</dt><dd data-out="r-waived">—</dd></div>
+          <div class="row-strong"><dt>합계</dt><dd data-out="r-sum">—</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <div class="banner banner-warn is-hidden" id="tco-early-note"></div>
+    <div class="banner banner-warn is-hidden" id="tco-card-warn"></div>
+
+    <section class="bars-card" aria-label="36·60·72개월 총비용 비교">
+      <h2>36·60·72개월 총비용 비교</h2>
+      <p class="bars-lead">같은 조건으로 사용 기간만 바꿨을 때의 누적 총비용입니다. 막대가 짧을수록 저렴합니다.</p>
+      <div class="bars" id="tco-bars"></div>
+    </section>
+
+    <section class="sim-card" id="sim-card" aria-label="중도 해지 위약금 시뮬레이터">
+      <h2>중도 해지 위약금 시뮬레이터</h2>
+      <p class="sim-lead">약정 기간 중 해지하면 위약금이 얼마인지, 지금 해지·일시불 갈아타기가 유리한지 비교합니다.</p>
+
+      <div class="field sim-slider-field">
+        <label class="label" for="tco-elapsed">약정 경과 개월 : <span class="sim-elapsed-val" data-out="sim-elapsed-label">12개월 경과 · 잔여 48개월</span></label>
+        <input class="range" id="tco-elapsed" type="range" min="0" max="60" step="1" value="12">
+        <div class="sim-scale"><span>0개월 (계약 직후)</span><span data-out="sim-scale-max">60개월 (만기)</span></div>
+        <div class="chips" aria-label="경과 개월 빠른 선택">
+          <button class="chip" type="button" data-elapsed="0">계약 직후</button>
+          <button class="chip" type="button" data-elapsed="12">12개월</button>
+          <button class="chip" type="button" data-elapsed="24">24개월</button>
+          <button class="chip" type="button" data-elapsed="36">36개월</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label class="label" for="tco-removal">철거·회수비 <span class="opt">(중도 해지 시)</span></label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-removal" type="text" inputmode="numeric" value="30,000">
+            <span class="unit">원</span>
+          </div>
+          <span class="hint">약관·계약서에 명시·고지된 경우에만 부담. 만기 철거비는 표준약관상 사업자 부담입니다.</span>
+        </div>
+        <div class="field">
+          <label class="label" for="tco-waived">면제받은 등록·설치비 <span class="opt">(있으면)</span></label>
+          <div class="input-wrap">
+            <input class="input money" id="tco-waived" type="text" inputmode="numeric" value="0">
+            <span class="unit">원</span>
+          </div>
+          <span class="hint">장기유지 조건으로 면제받은 금액은 중도 해지 시 잔존기간만큼 일할 반환합니다.</span>
+        </div>
+      </div>
+
+      <div class="sim-main">
+        <div class="sim-main-label">지금 해지하면 드는 돈 — 공정위 기준 위약금 + 철거·회수비 + 면제금 반환</div>
+        <div class="sim-big" data-out="sim-std">0원</div>
+        <div class="sim-sub" data-out="sim-std-sub"></div>
+
+        <div class="sim-main-label" style="margin-top:14px">통상 위약금 구간 비교 <span class="opt" data-out="sim-band-sub"></span></div>
+        <div class="band-rows">
+          <div class="band-row">
+            <span class="band-pct">10%</span>
+            <span class="band-bar"><i data-out="sim-p10-bar" style="width:33%"></i></span>
+            <span class="band-amt" data-out="sim-p10">—</span>
+            <span class="band-tag" data-out="sim-p10-tag">기준</span>
+          </div>
+          <div class="band-row">
+            <span class="band-pct">20%</span>
+            <span class="band-bar"><i data-out="sim-p20-bar" style="width:66%"></i></span>
+            <span class="band-amt" data-out="sim-p20">—</span>
+            <span class="band-tag is-off" aria-hidden="true">·</span>
+          </div>
+          <div class="band-row">
+            <span class="band-pct">30%</span>
+            <span class="band-bar"><i data-out="sim-p30-bar" style="width:100%"></i></span>
+            <span class="band-amt" data-out="sim-p30">—</span>
+            <span class="band-tag is-off" aria-hidden="true">·</span>
+          </div>
+        </div>
+        <p class="sim-note" data-out="sim-band-note"></p>
+      </div>
+
+      <div class="sim-options">
+        <article class="sim-opt" id="sim-opt-keep">
+          <div class="sim-opt-head">
+            <span class="sim-opt-pill">① 유지</span>
+            <span class="sim-opt-name">렌탈 계속</span>
+            <span class="sim-opt-tag is-hidden" id="sim-keep-best">최저</span>
+          </div>
+          <div class="sim-opt-amt" data-out="sim-keep">0원</div>
+          <div class="sim-opt-sub" data-out="sim-keep-sub"></div>
+        </article>
+        <article class="sim-opt" id="sim-opt-exit">
+          <div class="sim-opt-head">
+            <span class="sim-opt-pill">② 지금 해지</span>
+            <span class="sim-opt-name">반납 후 종료</span>
+          </div>
+          <div class="sim-opt-amt" data-out="sim-exit">0원</div>
+          <div class="sim-opt-sub" data-out="sim-exit-sub"></div>
+        </article>
+        <article class="sim-opt" id="sim-opt-switch">
+          <div class="sim-opt-head">
+            <span class="sim-opt-pill">③ 일시불 갈아타기</span>
+            <span class="sim-opt-name">해지 + 새로 구매</span>
+            <span class="sim-opt-tag is-hidden" id="sim-switch-best">최저</span>
+          </div>
+          <div class="sim-opt-amt" data-out="sim-switch">0원</div>
+          <div class="sim-opt-sub" data-out="sim-switch-sub"></div>
+        </article>
+      </div>
+
+      <div class="sim-verdict">
+        <p class="sim-verdict-title" data-out="sim-verdict-title"></p>
+        <p class="sim-verdict-sub" data-out="sim-verdict-sub"></p>
+      </div>
+    </section>
+
+    <section class="copy-card" aria-label="결과 요약 복사">
+      <h2>결과 요약 복사하기</h2>
+      <p class="copy-lead">계산 조건과 결과를 글로 복사해 가족·친구에게 공유하거나 상담에 붙여 넣을 수 있습니다. 어디에도 전송되지 않습니다.</p>
+      <pre class="copy-preview" data-out="copy-preview" aria-label="복사될 요약 내용"></pre>
+      <button class="btn-copy" id="tco-copy" type="button">결과 요약 복사하기</button>
+      <span class="copy-status" id="tco-copy-status" role="status"></span>
+    </section>
+  </section>
+
+  <section class="guide-card" aria-label="일시불·소모품 체크 가이드">
+    <h2>일시불·소모품 체크 가이드</h2>
+    <p class="guide-lead">렌탈 없이 직접 사서 쓸 때 놓치기 쉬운 것들만 모았습니다. 개인정보를 입력받지 않는 정적 안내입니다.</p>
+    <div class="guide-grid">
+      <div class="guide-col">
+        <span class="guide-tag">살 때 확인</span>
+        <ul>
+          <li><strong>렌탈 카탈로그가가 아니라 ‘오늘 결제할 총액’</strong>을 비교하세요. 배송·설치비, 폐가전 수거비까지 넣은 견적이어야 합니다.</li>
+          <li>같은 모델의 온라인 최저가와 카드 즉시할인·상품권을 뺀 <strong>실결제가</strong>를 확인하세요.</li>
+          <li><strong>소모품(필터 등) 정품 단가·교체 주기·호환품 유무</strong>가 렌탈보다 오래 쓸 때의 핵심 비용입니다.</li>
+          <li>무상 AS 기간(보통 1~2년)이 지난 뒤의 <strong>수리비·부품 재고</strong>를 확인하세요.</li>
+          <li>월 소비전력·정격용량으로 <strong>연간 전기·물 요금</strong>을 어림하고 ‘연 유지비’에 넣으세요.</li>
+        </ul>
+      </div>
+      <div class="guide-col">
+        <span class="guide-tag">유지비·함정 확인</span>
+        <ul>
+          <li>필터·소모품 교체일을 <strong>폰 캘린더에 미리 등록</strong>해 미루지 마세요.</li>
+          <li><strong>제휴카드 할인은 전월 실적을 매달 채워야</strong> 유지됩니다. 할인 총액보다 연회비·다른 카드 혜택 포기·자동이체 조건이 큰지 계산해 보세요.</li>
+          <li>약관에서 <strong>중도 해지 위약금·철거비·면제금 반환</strong> 조항을 먼저 확인하세요. 계약서에 없는 철거비는 요구하기 어렵습니다.</li>
+          <li>할부는 <strong>무이자 개월 수와 수수료율</strong>을 확인하고, 일시불 즉시할인과 총액을 비교하세요.</li>
+          <li>장기유지 조건으로 면제받은 등록·설치비는 해지 시 <strong>남은 기간만큼 돌려내야</strong> 할 수 있습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-card" aria-label="다른 계산기">
+    <span class="cta-kicker">무료 생활 계산기 허브</span>
+    <h2>다른 계산기도 함께 확인하세요</h2>
+    <p>설치·로그인 없이 브라우저 안에서만 계산하는 무료 도구입니다. 입력한 값은 서버로 전송되지 않습니다.</p>
+    <div class="cta-links">
+      <a class="cta-linkbtn" href="../">전체 계산기 보기 →</a>
+      <a class="cta-linkbtn" href="../rent-tax-credit-calc/">2026·2027 월세 세액공제 환급 계산기 →</a>
+      <a class="cta-linkbtn" href="../yearend-2026-calc/">연말정산 연금저축·IRP 추가환급 계산기 →</a>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>계산 공식 · 근거 · 꼭 확인하세요</h2>
+    <div class="formula">
+      <strong>일시불 TCO</strong> = 구매가 + 할부 수수료(연 수수료율 × (개월 수+1) ÷ 24 × 구매가) + 연 유지비 × 기간 ÷ 12<br>
+      <strong>렌탈 TCO</strong> = 월 렌탈료 × 기간 − 제휴카드 할인 × 기간 + 등록·설치비 + 만기 인수비·폐기비<br>
+      ※ 비교 기간 &lt; 의무약정이면 조기 해지: 위약금(공정위 기준) + 철거·회수비 + 면제금 반환을 더함<br>
+      <strong>공정위 기준 위약금</strong> = 의무약정 1년 초과: 잔여 의무약정 렌탈료의 10% / 1년 이하: 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액
+    </div>
+    <ul>
+      <li><strong>근거:</strong> 공정거래위원회 「소비자분쟁해결기준」 장기 물품대여서비스업(정수기·공기청정기·비데·안마의자·제습기 등) — 소비자 귀책사유 해지 시 의무사용기간 1년 초과는 잔여월 임대료 10%, 1년 이하는 잔여월 임대료 30%와 임대료 총합 10% 중 적은 금액. 잔여월 임대료 = 월 임대료 × (의무사용일수 − 실제사용일수) ÷ 30.</li>
+      <li><strong>철거·회수비:</strong> 중도 해지 시 철거비용 등은 소비자가 부담하되 약관·계약서에 명시·고지된 경우에 한합니다. 「정수기임대차(렌탈) 표준약관」(제10052호)상 계약 만료 후 철거비는 사업자 부담, 설치·운송비도 사업자 부담입니다(공정위 2021년 렌탈사 약관 시정).</li>
+      <li><strong>면제금 반환:</strong> 장기유지 조건으로 가입하며 면제(할인)받은 금액이 있으면 중도 해지 시 잔존기간에 해당하는 금액을 일할 계산해 반환합니다.</li>
+      <li><strong>통상 10~30% 구간:</strong> 소비자분쟁해결기준·분쟁조정 사례에서 비교하는 범위입니다. 실제 위약금은 계약서 약관이 우선하며, 잔여 렌탈료 전액(100%)을 위약금으로 요구하는 조항은 공정위가 불공정약관으로 시정한 사례가 있습니다.</li>
+      <li><strong>할부 수수료</strong>는 원금잔액 기준 간이 계산입니다. 카드사·할부 조건(부분 무이자 등)에 따라 달라집니다. 일시불·즉시할인과 총액을 비교하세요.</li>
+      <li><strong>추정치 안내:</strong> 가전 유형별 예시값은 시중 조건을 참고한 임의 예시이며 특정 업체의 견적이 아닙니다. 약관·할인·설치비·만기 조건은 제조사·렌탈사마다 다르므로 실제 계약서·약관과 렌탈사 고객센터에서 확인하세요.</li>
+      <li>이 계산기는 중립적인 비교·참고용 도구이며 법률·투자 자문이 아닙니다. 위약금 분쟁 시 한국소비자원(1372) 상담을 받을 수 있습니다.</li>
+      <li>입력한 값은 서버로 전송·저장되지 않고 브라우저 안에서만 계산됩니다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">© 2026 생활 계산기 · <a href="../">다른 계산기 보기</a></div>
+</footer>
+
+<script>
+/* 가전 렌탈 vs 일시불 TCO·위약금 계산기 (의존성 없음, 서버 전송 없음) */
+(function () {
+  'use strict';
+
+  var TIE_WON = 10000;          // 차이가 1만원 이하이면 '거의 같음'
+  var HORIZONS = [36, 60, 72];  // 막대 비교 기간
+  var DEFAULT_RATE = 5.9;
+
+  var PRESETS = {
+    purifier:    { label: '정수기',     months: 60, mandatory: 60, price: 890000,  upkeep: 150000, monthlyRent: 29900, signupFee: 0,     endFee: 0,     cardDiscount: 10000, cardSpend: 300000, removalFee: 30000, waivedFee: 0 },
+    airpurifier: { label: '공기청정기', months: 60, mandatory: 60, price: 590000,  upkeep: 140000, monthlyRent: 29900, signupFee: 0,     endFee: 0,     cardDiscount: 0,     cardSpend: 0,      removalFee: 30000, waivedFee: 0 },
+    bidet:       { label: '비데',       months: 48, mandatory: 48, price: 390000,  upkeep: 95000,  monthlyRent: 19900, signupFee: 0,     endFee: 0,     cardDiscount: 5000,  cardSpend: 300000, removalFee: 30000, waivedFee: 0 },
+    dishwasher:  { label: '식기세척기', months: 60, mandatory: 60, price: 1190000, upkeep: 140000, monthlyRent: 39900, signupFee: 50000, endFee: 30000, cardDiscount: 0,     cardSpend: 0,      removalFee: 30000, waivedFee: 0 },
+    mattress:    { label: '매트리스',   months: 36, mandatory: 36, price: 990000,  upkeep: 50000,  monthlyRent: 39900, signupFee: 0,     endFee: 0,     cardDiscount: 0,     cardSpend: 0,      removalFee: 50000, waivedFee: 0 },
+    custom:      null
+  };
+
+  /* ---------- 숫자 도우미 ---------- */
+  function toNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (v === null || v === undefined) return 0;
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+  function toNonNegInt(v) {
+    var n = Math.round(toNum(v));
+    return n > 0 ? n : 0;
+  }
+  function toIntIn(v, lo, hi, def) {
+    var n;
+    if (v === '' || v === null || v === undefined) n = def;
+    else { n = toNum(v); if (!isFinite(n)) n = def; }
+    n = Math.round(n);
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+  function toKoreanWon(won) {
+    won = Math.round(won || 0);
+    if (won === 0) return '0원';
+    var sign = won < 0 ? '-' : '';
+    won = Math.abs(won);
+    var eok = Math.floor(won / 100000000);
+    var man = Math.floor((won % 100000000) / 10000);
+    var rest = won % 10000;
+    var parts = [];
+    if (eok) parts.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) parts.push(man.toLocaleString('ko-KR') + '만');
+    if (rest) parts.push(rest.toLocaleString('ko-KR'));
+    return sign + parts.join(' ') + '원';
+  }
+  function commaWon(won) {
+    return Math.round(won || 0).toLocaleString('ko-KR') + '원';
+  }
+  function wonInput(n) {
+    return Math.round(n || 0).toLocaleString('ko-KR');
+  }
+
+  /* ---------- 순수 계산 함수 ---------- */
+  function normalize(inp) {
+    inp = inp || {};
+    var months = inp.months === undefined ? 60 : inp.months;
+    var mandatory = inp.mandatory === undefined ? 60 : inp.mandatory;
+    return {
+      months: toIntIn(months, 1, 120, 60),
+      mandatory: toIntIn(mandatory, 1, 120, 60),
+      price: toNonNegInt(inp.price),
+      upkeep: toNonNegInt(inp.upkeep),
+      installmentMonths: toIntIn(inp.installmentMonths, 0, 120, 0),
+      installmentRate: Math.min(100, Math.max(0, toNum(inp.installmentRate))),
+      monthlyRent: toNonNegInt(inp.monthlyRent),
+      signupFee: toNonNegInt(inp.signupFee),
+      endFee: toNonNegInt(inp.endFee),
+      cardDiscount: toNonNegInt(inp.cardDiscount),
+      cardSpend: toNonNegInt(inp.cardSpend),
+      removalFee: toNonNegInt(inp.removalFee),
+      waivedFee: toNonNegInt(inp.waivedFee)
+    };
+  }
+
+  /* 할부 수수료: 원금잔액 기준 간이 계산 = 구매가 × 연 수수료율 × (개월 수 + 1) ÷ 24 */
+  function installmentInterest(price, months, ratePct) {
+    if (months > 1 && ratePct > 0 && price > 0) {
+      return Math.round(price * ratePct * (months + 1) / 2400);
+    }
+    return 0;
+  }
+
+  /* 소비자분쟁해결기준(공정위 고시) 장기 물품대여서비스업 — 소비자 귀책 중도해지 */
+  function standardPenalty(monthly, mandatory, elapsed) {
+    var rem = Math.max(0, mandatory - elapsed);
+    if (rem <= 0 || monthly <= 0) return 0;
+    var remainingRent = monthly * rem;
+    if (mandatory > 12) return Math.round(remainingRent * 10 / 100);
+    return Math.round(Math.min(remainingRent * 30 / 100, monthly * mandatory * 10 / 100));
+  }
+
+  /* 장기유지 조건으로 면제받은 등록·설치비의 잔존기간 일할 반환 */
+  function waivedClawback(waived, mandatory, rem) {
+    if (waived <= 0 || mandatory <= 0 || rem <= 0) return 0;
+    return Math.round(waived * rem / mandatory);
+  }
+
+  function winnerOf(diff) {
+    if (Math.abs(diff) <= TIE_WON) return 'tie';
+    return diff > 0 ? 'purchase' : 'rental';
+  }
+
+  /* 기간 h개월 사용 시 양쪽 총비용 */
+  function costAt(n, h) {
+    var interest = installmentInterest(n.price, n.installmentMonths, n.installmentRate);
+    var upkeep = Math.round(n.upkeep * h / 12);
+    var purchaseTotal = n.price + interest + upkeep;
+
+    var discPerMonth = Math.min(n.cardDiscount, n.monthlyRent);
+    var rentPaid = n.monthlyRent * h;
+    var discount = discPerMonth * h;
+    var penalty = 0, removal = 0, waivedReturn = 0, endFee = 0, earlyExit = false;
+
+    if (h < n.mandatory) {
+      earlyExit = true;
+      var rem = n.mandatory - h;
+      penalty = standardPenalty(n.monthlyRent, n.mandatory, h);
+      removal = n.removalFee;
+      waivedReturn = waivedClawback(n.waivedFee, n.mandatory, rem);
+    } else {
+      endFee = n.endFee;
+    }
+    var rentalTotal = rentPaid - discount + n.signupFee + penalty + removal + waivedReturn + endFee;
+
+    return {
+      purchase: {
+        price: n.price,
+        interest: interest,
+        upkeep: upkeep,
+        total: purchaseTotal,
+        monthly: Math.round(purchaseTotal / h)
+      },
+      rental: {
+        rentPaid: rentPaid,
+        discount: discount,
+        signupFee: n.signupFee,
+        penalty: penalty,
+        removalFee: removal,
+        waivedReturn: waivedReturn,
+        endFee: endFee,
+        total: rentalTotal,
+        monthly: Math.round(rentalTotal / h),
+        earlyExit: earlyExit
+      },
+      diff: rentalTotal - purchaseTotal
+    };
+  }
+
+  /* 중도 해지 위약금 + 유지·해지·일시불 갈아타기 비교 */
+  function simulateTermination(inp, elapsed) {
+    var n = normalize(inp);
+    var e = Math.max(0, Math.min(n.mandatory, Math.round(toNum(elapsed))));
+    var rem = n.mandatory - e;
+    var remainingRent = n.monthlyRent * rem;
+    var std = standardPenalty(n.monthlyRent, n.mandatory, e);
+    var p10 = Math.round(remainingRent * 10 / 100);
+    var p20 = Math.round(remainingRent * 20 / 100);
+    var p30 = Math.round(remainingRent * 30 / 100);
+    var waivedRet = waivedClawback(n.waivedFee, n.mandatory, rem);
+    var removal = rem > 0 ? n.removalFee : 0;
+    var exitNow = std + removal + waivedRet;
+    var exitWorst = p30 + removal + waivedRet;
+    var discPerMonth = Math.min(n.cardDiscount, n.monthlyRent);
+    var keepNet = remainingRent - discPerMonth * rem;
+    var keepGross = remainingRent;
+    var upkeepRem = Math.round(n.upkeep * rem / 12);
+    var switchCost = exitNow + n.price + upkeepRem;
+
+    var breakeven = -1;
+    for (var e2 = 0; e2 <= n.mandatory; e2++) {
+      var r2 = n.mandatory - e2;
+      var k2 = n.monthlyRent * r2 - discPerMonth * r2;
+      var s2 = standardPenalty(n.monthlyRent, n.mandatory, e2)
+        + (r2 > 0 ? n.removalFee : 0)
+        + waivedClawback(n.waivedFee, n.mandatory, r2)
+        + n.price
+        + Math.round(n.upkeep * r2 / 12);
+      if (s2 < k2) breakeven = e2;
+    }
+
+    return {
+      elapsed: e,
+      remaining: rem,
+      remainingRent: remainingRent,
+      standard: std,
+      p10: p10,
+      p20: p20,
+      p30: p30,
+      removalFee: removal,
+      waivedReturn: waivedRet,
+      exitNow: exitNow,
+      exitWorst: exitWorst,
+      keepNet: keepNet,
+      keepGross: keepGross,
+      switchCost: switchCost,
+      upkeepRemaining: upkeepRem,
+      breakevenElapsed: breakeven,
+      perMonthNet: n.monthlyRent - discPerMonth
+    };
+  }
+
+  /* 총비용(TCO) 계산 — 비교 기간 months 기준 */
+  function calculate(inp) {
+    inp = inp || {};
+    var n = normalize(inp);
+    var main = costAt(n, n.months);
+
+    var noDisc = {};
+    for (var k in n) if (Object.prototype.hasOwnProperty.call(n, k)) noDisc[k] = n[k];
+    noDisc.cardDiscount = 0;
+    var nd = costAt(noDisc, n.months);
+
+    var bars = [];
+    for (var i = 0; i < HORIZONS.length; i++) {
+      var h = HORIZONS[i];
+      var c = costAt(n, h);
+      bars.push({
+        months: h,
+        purchase: c.purchase.total,
+        rental: c.rental.total,
+        diff: c.diff,
+        winner: winnerOf(c.diff),
+        earlyExit: c.rental.earlyExit
+      });
+    }
+
+    var purchaseTotal = main.purchase.total;
+    var rentalTotal = main.rental.total;
+    var diff = main.diff;
+    var diffPct = Math.round(Math.abs(diff) / Math.max(1, Math.max(purchaseTotal, rentalTotal)) * 1000) / 10;
+
+    return {
+      inputs: n,
+      purchase: main.purchase,
+      rental: main.rental,
+      diff: diff,
+      winner: winnerOf(diff),
+      diffAbs: Math.abs(diff),
+      diffPct: diffPct,
+      noDiscount: {
+        rentalTotal: nd.rental.total,
+        diff: nd.diff,
+        winner: winnerOf(nd.diff),
+        diffAbs: Math.abs(nd.diff)
+      },
+      bars: bars,
+      termination: simulateTermination(n, inp.elapsed === undefined ? 0 : inp.elapsed)
+    };
+  }
+
+  /* ---------- 유틸 ---------- */
+  function clampDigits(s, maxLen) {
+    var d = String(s == null ? '' : s).replace(/[^0-9]/g, '');
+    if (maxLen && d.length > maxLen) d = d.slice(0, maxLen);
+    return d;
+  }
+
+  function attachMoneyFormat(input) {
+    input.addEventListener('input', function () {
+      var raw = input.value;
+      var caret = input.selectionStart;
+      if (caret === null || caret === undefined) caret = raw.length;
+      var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+      var digits = clampDigits(raw, 12);
+      var formatted = digits ? wonInput(parseInt(digits, 10)) : '';
+      input.value = formatted;
+      var pos = 0;
+      if (digitsBefore > 0) {
+        var seen = 0;
+        for (var i = 0; i < formatted.length; i++) {
+          if (formatted.charAt(i) >= '0' && formatted.charAt(i) <= '9') seen++;
+          pos = i + 1;
+          if (seen >= digitsBefore) break;
+        }
+      }
+      if (document.activeElement === input && input.setSelectionRange) {
+        try { input.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+      }
+    });
+  }
+
+  /* ---------- 요약 텍스트 ---------- */
+  function winnerPhrase(w, diffAbs) {
+    if (w === 'rental') return '렌탈이 ' + toKoreanWon(diffAbs) + ' 유리';
+    if (w === 'purchase') return '일시불이 ' + toKoreanWon(diffAbs) + ' 유리';
+    return '차이 ' + commaWon(diffAbs) + '로 거의 같음';
+  }
+
+  function buildSummary(res) {
+    var n = res.inputs, p = res.purchase, r = res.rental, t = res.termination, nd = res.noDiscount;
+    var L = [];
+    L.push('[가전 렌탈 vs 일시불 총비용(TCO) 계산 · 추정]');
+    L.push('조건: ' + n.months + '개월 비교 · 렌탈 의무약정 ' + n.mandatory + '개월 · '
+      + (n.installmentMonths > 1 && n.installmentRate > 0
+        ? '할부 ' + n.installmentMonths + '개월 연 ' + n.installmentRate + '%'
+        : '일시불'));
+    L.push('· 일시불: ' + commaWon(p.total) + ' (월 ' + commaWon(p.monthly) + ') = 구매 ' + commaWon(p.price)
+      + (p.interest > 0 ? ' + 할부 수수료 ' + commaWon(p.interest) : '')
+      + ' + 유지비 ' + commaWon(p.upkeep));
+    var rentParts = '렌탈료 ' + commaWon(r.rentPaid);
+    if (r.discount > 0) rentParts += ' − 제휴카드 할인 ' + commaWon(r.discount);
+    if (r.signupFee > 0) rentParts += ' + 등록·설치 ' + commaWon(r.signupFee);
+    if (r.earlyExit) {
+      rentParts += ' + 조기 해지 위약금 ' + commaWon(r.penalty) + ' + 철거·회수비 ' + commaWon(r.removalFee);
+      if (r.waivedReturn > 0) rentParts += ' + 면제금 반환 ' + commaWon(r.waivedReturn);
+    } else if (r.endFee > 0) {
+      rentParts += ' + 만기 인수·폐기 ' + commaWon(r.endFee);
+    }
+    L.push('· 렌탈: ' + commaWon(r.total) + ' (월 ' + commaWon(r.monthly) + ') = ' + rentParts);
+    L.push('→ ' + winnerPhrase(res.winner, res.diffAbs) + ' (' + n.months + '개월 총비용 차이 ' + commaWon(res.diffAbs) + ', 더 비싼 쪽의 ' + res.diffPct + '%)');
+    if (n.cardDiscount > 0) {
+      L.push('※ 제휴카드 ' + commaWon(n.cardDiscount) + '/월 할인은 전월 실적 '
+        + (n.cardSpend > 0 ? commaWon(n.cardSpend) + ' ' : '') + '조건 충족 시. 미충족 시 렌탈 '
+        + commaWon(nd.rentalTotal) + ' → ' + winnerPhrase(nd.winner, nd.diffAbs));
+    }
+    if (t.remaining > 0) {
+      L.push('※ ' + t.elapsed + '개월 경과 해지 시 추정 부담 ' + commaWon(t.exitNow)
+        + ' (공정위 기준 위약금 ' + commaWon(t.standard) + ' + 철거·회수비 ' + commaWon(t.removalFee)
+        + (t.waivedReturn > 0 ? ' + 면제금 반환 ' + commaWon(t.waivedReturn) : '') + ')');
+    } else {
+      L.push('※ 의무약정 ' + n.mandatory + '개월을 채워 위약금은 없습니다.');
+    }
+    L.push('※ 추정치입니다. 제조사·렌탈사 약관과 실제 계약 조건에 따라 다릅니다.');
+    L.push('https://dodori-cloud.github.io/appliance-tco-calc/');
+    return L.join('\n');
+  }
+
+  /* ---------- 화면 ---------- */
+  function init() {
+    var form = document.getElementById('tco-form');
+    var result = document.getElementById('tco-result');
+    if (!form || !result || result.getAttribute('data-tco-ready') === '1') return;
+    result.setAttribute('data-tco-ready', '1');
+
+    var $ = function (id) { return document.getElementById(id); };
+    var monthsEl = $('tco-months');
+    var mandatoryEl = $('tco-mandatory');
+    var priceEl = $('tco-price');
+    var upkeepEl = $('tco-upkeep');
+    var installmentsEl = $('tco-installments');
+    var rateEl = $('tco-rate');
+    var rentEl = $('tco-rent');
+    var signupEl = $('tco-signup');
+    var endFeeEl = $('tco-endfee');
+    var cardEl = $('tco-card');
+    var spendEl = $('tco-spend');
+    var removalEl = $('tco-removal');
+    var waivedEl = $('tco-waived');
+    var elapsedEl = $('tco-elapsed');
+    var errEl = $('tco-error');
+    var presetHint = $('tco-preset-hint');
+    var presetWrap = $('tco-presets');
+    var barsEl = $('tco-bars');
+    var verdictEl = $('tco-verdict');
+    var cardBuyEl = $('tco-card-buy');
+    var cardRentEl = $('tco-card-rent');
+    var winBuyEl = $('tco-win-buy');
+    var winRentEl = $('tco-win-rent');
+    var earlyNoteEl = $('tco-early-note');
+    var cardWarnEl = $('tco-card-warn');
+    var copyPreviewEl = result.querySelector('[data-out="copy-preview"]');
+    var copyBtn = $('tco-copy');
+    var copyStatus = $('tco-copy-status');
+    var copyTimer = null;
+
+    var moneyInputs = form.querySelectorAll('.input.money');
+    for (var mi = 0; mi < moneyInputs.length; mi++) attachMoneyFormat(moneyInputs[mi]);
+    attachMoneyFormat(removalEl);
+    attachMoneyFormat(waivedEl);
+
+    var hasResult = false;
+    var activePreset = 'purifier';
+
+    function out(name) { return result.querySelector('[data-out="' + name + '"]'); }
+    function setOut(name, text) { var el = out(name); if (el) el.textContent = text; }
+    function row(name) { return result.querySelector('[data-row="' + name + '"]'); }
+    function show(el, yes) { if (el) { if (yes) el.classList.remove('is-hidden'); else el.classList.add('is-hidden'); } }
+
+    function syncElapsedRange() {
+      var mand = parseInt(mandatoryEl.value, 10) || 60;
+      elapsedEl.max = String(mand);
+      var cur = parseInt(elapsedEl.value, 10);
+      if (!isFinite(cur) || cur > mand) elapsedEl.value = String(mand);
+      if (cur < 0) elapsedEl.value = '0';
+    }
+
+    function applyPreset(key) {
+      var p = PRESETS[key];
+      if (key === 'custom' || !p) {
+        activePreset = 'custom';
+        presetHint.textContent = '직접 입력 모드 — 입력한 숫자 그대로 계산합니다. 렌탈 약정·위약금 조항은 계약서에서 확인하세요.';
+      } else {
+        activePreset = key;
+        monthsEl.value = String(p.months);
+        mandatoryEl.value = String(p.mandatory);
+        priceEl.value = wonInput(p.price);
+        upkeepEl.value = wonInput(p.upkeep);
+        installmentsEl.value = '0';
+        rateEl.value = String(DEFAULT_RATE);
+        rentEl.value = wonInput(p.monthlyRent);
+        signupEl.value = wonInput(p.signupFee);
+        endFeeEl.value = wonInput(p.endFee);
+        cardEl.value = wonInput(p.cardDiscount);
+        spendEl.value = wonInput(p.cardSpend);
+        removalEl.value = wonInput(p.removalFee);
+        waivedEl.value = wonInput(p.waivedFee);
+        elapsedEl.value = String(Math.min(12, p.mandatory));
+        presetHint.textContent = p.label + ' 예시값을 채웠습니다. 유형별 숫자는 시중 조건을 참고한 임의 예시이니 계약서·견적서의 실제 숫자로 바꾸세요.';
+      }
+      var chips = presetWrap.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        var on = chips[i].getAttribute('data-preset') === activePreset;
+        chips[i].classList.toggle('is-active', on);
+        chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      syncElapsedRange();
+      clearError();
+      if (hasResult) render();
+    }
+
+    function readInputs() {
+      return {
+        months: monthsEl.value,
+        mandatory: mandatoryEl.value,
+        price: priceEl.value,
+        upkeep: upkeepEl.value,
+        installmentMonths: installmentsEl.value,
+        installmentRate: rateEl.value,
+        monthlyRent: rentEl.value,
+        signupFee: signupEl.value,
+        endFee: endFeeEl.value,
+        cardDiscount: cardEl.value,
+        cardSpend: spendEl.value,
+        removalFee: removalEl.value,
+        waivedFee: waivedEl.value,
+        elapsed: elapsedEl.value
+      };
+    }
+
+    function validate() {
+      var m = Math.round(toNum(monthsEl.value));
+      if (!(m >= 1 && m <= 120)) {
+        return { ok: false, msg: '비교 기간은 1~120개월 사이 숫자로 입력해 주세요.', el: monthsEl };
+      }
+      if (toNonNegInt(priceEl.value) <= 0) {
+        return { ok: false, msg: '일시불 구매가를 입력해 주세요. (원)', el: priceEl };
+      }
+      if (toNonNegInt(rentEl.value) <= 0) {
+        return { ok: false, msg: '월 렌탈료를 입력해 주세요. (원)', el: rentEl };
+      }
+      return { ok: true };
+    }
+    function showError(msg, el) {
+      errEl.textContent = msg;
+      errEl.classList.remove('is-hidden');
+      if (el) el.classList.add('is-invalid');
+    }
+    function clearError() {
+      errEl.textContent = '';
+      errEl.classList.add('is-hidden');
+      var all = form.querySelectorAll('.is-invalid');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('is-invalid');
+      if (removalEl) removalEl.classList.remove('is-invalid');
+      if (waivedEl) waivedEl.classList.remove('is-invalid');
+    }
+
+    function renderMain(res) {
+      var n = res.inputs, p = res.purchase, r = res.rental, nd = res.noDiscount;
+      var h = n.months;
+
+      // 유리한 선택
+      verdictEl.classList.toggle('is-tie', res.winner === 'tie');
+      setOut('verdict-badge', res.winner === 'rental' ? '렌탈이 유리' : (res.winner === 'purchase' ? '일시불이 유리' : '거의 비슷'));
+      setOut('verdict-period', h + '개월 총비용 기준');
+      if (res.winner === 'tie') {
+        setOut('verdict-title', h + '개월 총비용은 사실상 비슷합니다 (차이 ' + commaWon(res.diffAbs) + ')');
+      } else {
+        setOut('verdict-title', h + '개월 총비용, ' + (res.winner === 'rental' ? '렌탈' : '일시불') + '이 ' + toKoreanWon(res.diffAbs) + ' 유리합니다');
+      }
+      setOut('verdict-sub', '일시불 ' + commaWon(p.total) + ' (월 ' + commaWon(p.monthly) + ') vs 렌탈 '
+        + commaWon(r.total) + ' (월 ' + commaWon(r.monthly) + ') · 차이는 더 비싼 쪽의 ' + res.diffPct + '%');
+
+      cardBuyEl.classList.toggle('is-winner', res.winner === 'purchase');
+      cardRentEl.classList.toggle('is-winner', res.winner === 'rental');
+      show(winBuyEl, res.winner === 'purchase');
+      show(winRentEl, res.winner === 'rental');
+
+      // 일시불 카드
+      setOut('p-total', commaWon(p.total));
+      setOut('p-monthly', commaWon(p.monthly));
+      setOut('p-price', commaWon(p.price));
+      if (p.interest > 0) {
+        setOut('p-interest-label', '할부 수수료 (' + n.installmentMonths + '개월 · 연 ' + n.installmentRate + '%)');
+        setOut('p-interest', commaWon(p.interest));
+      } else {
+        setOut('p-interest-label', '할부 수수료');
+        setOut('p-interest', '0원 (일시불)');
+      }
+      setOut('p-upkeep-label', '유지비 (' + h + '개월 · 연 ' + commaWon(n.upkeep) + ')');
+      setOut('p-upkeep', commaWon(p.upkeep));
+      setOut('p-sum', commaWon(p.total));
+
+      // 렌탈 카드
+      setOut('r-total', commaWon(r.total));
+      setOut('r-monthly', commaWon(r.monthly));
+      setOut('r-rent-label', '렌탈료 (' + h + '개월 × ' + commaWon(n.monthlyRent) + ')');
+      setOut('r-rent', commaWon(r.rentPaid));
+      show(row('r-discount-row'), r.discount > 0);
+      setOut('r-discount', '−' + commaWon(r.discount));
+      setOut('r-signup', commaWon(r.signupFee));
+      show(row('r-end-row'), !r.earlyExit);
+      setOut('r-end', commaWon(r.endFee));
+      show(row('r-penalty-row'), r.earlyExit);
+      setOut('r-penalty', commaWon(r.penalty) + (n.mandatory > 12 ? ' (10% 기준)' : ' (1년 이하 기준)'));
+      show(row('r-removal-row'), r.earlyExit);
+      setOut('r-removal', commaWon(r.removalFee));
+      show(row('r-waived-row'), r.earlyExit && r.waivedReturn > 0);
+      setOut('r-waived', commaWon(r.waivedReturn));
+      setOut('r-sum', commaWon(r.total));
+
+      // 조기 해지 / 약정 초과 안내
+      if (r.earlyExit) {
+        var txt = '비교 기간 ' + h + '개월이 의무약정 ' + n.mandatory + '개월보다 짧아 중도 해지 기준을 렌탈 비용에 포함했습니다: 공정위 기준 위약금 '
+          + commaWon(r.penalty) + ' + 철거·회수비 ' + commaWon(r.removalFee);
+        if (r.waivedReturn > 0) txt += ' + 면제금 반환 ' + commaWon(r.waivedReturn);
+        txt += '. 아래 위약금 시뮬레이터에서 경과 개월을 바꿔 볼 수 있습니다.';
+        earlyNoteEl.textContent = txt;
+        earlyNoteEl.classList.remove('is-hidden');
+      } else if (h > n.mandatory) {
+        earlyNoteEl.textContent = '의무약정 ' + n.mandatory + '개월 이후의 ' + (h - n.mandatory)
+          + '개월은 같은 월 렌탈료가 계속된다고 가정했습니다. 실제로는 재계약·해지 조건을 확인하세요.';
+        earlyNoteEl.classList.remove('is-hidden');
+      } else {
+        earlyNoteEl.textContent = '';
+        earlyNoteEl.classList.add('is-hidden');
+      }
+
+      // 제휴카드 함정 경고
+      if (n.cardDiscount > 0) {
+        var wText = nd.winner === 'purchase'
+          ? '일시불이 ' + toKoreanWon(nd.diffAbs) + ' 유리'
+          : (nd.winner === 'rental' ? '렌탈이 ' + toKoreanWon(nd.diffAbs) + ' 유리' : '차이 ' + commaWon(nd.diffAbs) + '로 거의 비슷');
+        cardWarnEl.textContent = '제휴카드 할인 ' + commaWon(n.cardDiscount) + '/월은 전월 실적 '
+          + (n.cardSpend > 0 ? commaWon(n.cardSpend) + '을 ' : '') + '매달 채워야 받는 조건부 혜택입니다. 실적을 못 채우면 렌탈 총비용은 '
+          + commaWon(nd.rentalTotal) + '이 되어 ' + wText + '해집니다. 카드 연회비·다른 카드 혜택 포기·자동이체 조건도 함께 확인하세요.';
+        cardWarnEl.classList.remove('is-hidden');
+      } else {
+        cardWarnEl.textContent = '';
+        cardWarnEl.classList.add('is-hidden');
+      }
+    }
+
+    function renderBars(res) {
+      var html = '';
+      for (var i = 0; i < res.bars.length; i++) {
+        var b = res.bars[i];
+        var max = Math.max(b.purchase, b.rental, 1);
+        var pw = Math.max(4, Math.round(b.purchase / max * 100));
+        var rw = Math.max(4, Math.round(b.rental / max * 100));
+        var note = '<b>' + winnerPhrase(b.winner, Math.abs(b.diff)) + '</b>'
+          + (b.earlyExit ? ' · 조기 해지 위약금 포함' : '');
+        html += '<div class="hbar-group' + (b.months === res.inputs.months ? ' is-current' : '') + '">'
+          + '<div class="hbar-title">' + b.months + '개월'
+          + (b.months === res.inputs.months ? ' <span class="hbar-cur">비교 기간</span>' : '')
+          + '</div>'
+          + '<div class="hbar-row"><span class="hbar-label">일시불</span>'
+          + '<div class="hbar-track"><div class="hbar-fill hbar-buy" style="width:' + pw + '%"></div></div>'
+          + '<span class="hbar-val">' + commaWon(b.purchase) + '</span></div>'
+          + '<div class="hbar-row"><span class="hbar-label">렌탈</span>'
+          + '<div class="hbar-track"><div class="hbar-fill hbar-rent" style="width:' + rw + '%"></div></div>'
+          + '<span class="hbar-val">' + commaWon(b.rental) + '</span></div>'
+          + '<div class="hbar-note">' + note + '</div>'
+          + '</div>';
+      }
+      barsEl.innerHTML = html;
+    }
+
+    function renderSim(res) {
+      var n = res.inputs, t = res.termination;
+      var keepEl = $('sim-opt-keep'), switchEl = $('sim-opt-switch');
+      var keepBest = $('sim-keep-best'), switchBest = $('sim-switch-best');
+
+      setOut('sim-elapsed-label', t.elapsed + '개월 경과 · 잔여 ' + t.remaining + '개월');
+      setOut('sim-scale-max', n.mandatory + '개월 (만기)');
+
+      if (t.remaining === 0) {
+        setOut('sim-std', '0원');
+        setOut('sim-std-sub', '의무약정 ' + n.mandatory + '개월을 채웠습니다. 위약금 없이 해지할 수 있습니다. 만기 철거비·소유권 인수 조건은 약관에서 확인하세요.');
+        setOut('sim-band-sub', '잔여 의무약정 0개월');
+        setOut('sim-p10', '0원'); setOut('sim-p20', '0원'); setOut('sim-p30', '0원');
+        out('sim-p10-bar').style.width = '0%';
+        out('sim-p20-bar').style.width = '0%';
+        out('sim-p30-bar').style.width = '0%';
+        show(out('sim-p10-tag'), false);
+        setOut('sim-band-note', '잔여 의무약정이 없어 위약금 구간이 없습니다.');
+        setOut('sim-keep', '0원');
+        setOut('sim-keep-sub', '남은 의무약정 없음');
+        setOut('sim-exit', '0원');
+        setOut('sim-exit-sub', '약정 종료 — 위약금 없음');
+        setOut('sim-switch', commaWon(t.switchCost));
+        setOut('sim-switch-sub', '새 일시불 구매 ' + commaWon(n.price));
+        keepEl.classList.add('is-best');
+        switchEl.classList.remove('is-best');
+        show(keepBest, true);
+        show(switchBest, false);
+        setOut('sim-verdict-title', '의무약정을 채워 위약금은 없습니다');
+        setOut('sim-verdict-sub', '만기 후에는 약관에 따라 소유권 이전·반납(철거비) 조건을 확인하세요.');
+        return;
+      }
+
+      var pctText = n.mandatory > 12 ? '10%' : '30%·10% 중 적은 금액';
+      setOut('sim-std', commaWon(t.exitNow));
+      setOut('sim-std-sub', '잔여 ' + t.remaining + '개월 렌탈료 ' + commaWon(t.remainingRent) + '의 ' + pctText
+        + ' (' + commaWon(t.standard) + ') + 철거·회수비 ' + commaWon(t.removalFee)
+        + (t.waivedReturn > 0 ? ' + 면제금 반환 ' + commaWon(t.waivedReturn) : '')
+        + ' = ' + commaWon(t.exitNow));
+
+      setOut('sim-band-sub', '잔여 의무약정 렌탈료 ' + commaWon(t.remainingRent) + ' 기준');
+      setOut('sim-p10', commaWon(t.p10));
+      setOut('sim-p20', commaWon(t.p20));
+      setOut('sim-p30', commaWon(t.p30));
+      var base = Math.max(t.p30, 1);
+      out('sim-p10-bar').style.width = Math.max(3, Math.round(t.p10 / base * 100)) + '%';
+      out('sim-p20-bar').style.width = Math.max(3, Math.round(t.p20 / base * 100)) + '%';
+      out('sim-p30-bar').style.width = '100%';
+      show(out('sim-p10-tag'), n.mandatory > 12);
+      setOut('sim-band-note', n.mandatory > 12
+        ? '10~30% 구간은 렌탈사 약관·분쟁조정 사례에서 비교하는 통상 범위입니다. 공정위 소비자분쟁해결기준 기준은 10%(‘기준’ 표시)이고, 계약서 약관의 실제 위약금 조항이 우선합니다.'
+        : '의무약정이 1년 이하라 공정위 기준은 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액입니다(현재 기준 ' + commaWon(t.standard) + '). 10~30%는 통상 비교 구간이며 계약서 약관이 우선합니다.');
+
+      setOut('sim-keep', commaWon(t.keepNet));
+      setOut('sim-keep-sub', '잔여 ' + t.remaining + '개월 × 월 ' + commaWon(t.perMonthNet)
+        + (n.cardDiscount > 0 ? ' (제휴 할인 반영, 미반영 시 ' + commaWon(t.keepGross) + ')' : ''));
+      setOut('sim-exit', commaWon(t.exitNow));
+      setOut('sim-exit-sub', '위약금 ' + commaWon(t.standard) + ' + 철거·회수비 ' + commaWon(t.removalFee)
+        + (t.waivedReturn > 0 ? ' + 면제금 반환 ' + commaWon(t.waivedReturn) : '') + ' · 기기는 반납');
+      setOut('sim-switch', commaWon(t.switchCost));
+      setOut('sim-switch-sub', '해지 비용 ' + commaWon(t.exitNow) + ' + 새 일시불 구매 ' + commaWon(n.price)
+        + ' + 잔여 ' + t.remaining + '개월 유지비 ' + commaWon(t.upkeepRemaining));
+
+      var keepBetter = t.keepNet <= t.switchCost;
+      keepEl.classList.toggle('is-best', keepBetter);
+      switchEl.classList.toggle('is-best', !keepBetter);
+      show(keepBest, keepBetter);
+      show(switchBest, !keepBetter);
+
+      var gap = Math.abs(t.switchCost - t.keepNet);
+      if (gap === 0) {
+        setOut('sim-verdict-title', '유지와 일시불 갈아타기 비용이 같습니다');
+      } else if (keepBetter) {
+        setOut('sim-verdict-title', '지금은 유지가 ' + toKoreanWon(gap) + ' 유리합니다');
+      } else {
+        setOut('sim-verdict-title', '지금은 일시불 갈아타기가 ' + toKoreanWon(gap) + ' 유리합니다');
+      }
+
+      var be = t.breakevenElapsed;
+      var beText;
+      if (be < 0) beText = '손익분기점: 약정 기간 내에는 계속 유지가 유리합니다.';
+      else if (be >= n.mandatory) beText = '손익분기점: 약정 기간 내내 일시불 갈아타기가 유리합니다.';
+      else beText = '손익분기점: 약정 시작 후 ' + be + '개월 경과까지는 일시불 갈아타기가 유리하고, ' + (be + 1) + '개월 경과부터는 유지가 유리합니다.';
+      setOut('sim-verdict-sub', beText + ' ② 지금 해지(반납)는 ' + commaWon(t.exitNow) + '이지만 기기를 더 쓸 수 없습니다.');
+    }
+
+    function render() {
+      var inputs = readInputs();
+      var res = calculate(inputs);
+      renderMain(res);
+      renderBars(res);
+      renderSim(res);
+      copyPreviewEl.textContent = buildSummary(res);
+      return res;
+    }
+
+    /* 이벤트 */
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = validate();
+      if (!v.ok) {
+        showError(v.msg, v.el);
+        result.classList.add('is-hidden');
+        hasResult = false;
+        if (v.el && v.el.focus) v.el.focus();
+        return;
+      }
+      clearError();
+      syncElapsedRange();
+      var wasHidden = result.classList.contains('is-hidden');
+      hasResult = true;
+      render();
+      if (wasHidden && result.scrollIntoView) {
+        try { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* ignore */ }
+      }
+    });
+
+    presetWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-preset]') : null;
+      if (btn) applyPreset(btn.getAttribute('data-preset'));
+    });
+
+    var monthChips = form.querySelectorAll('[data-months]');
+    for (var i = 0; i < monthChips.length; i++) {
+      monthChips[i].addEventListener('click', function () {
+        monthsEl.value = this.getAttribute('data-months');
+        clearError();
+        if (hasResult) render();
+      });
+    }
+
+    var elapsedChips = result.querySelectorAll('[data-elapsed]');
+    for (var j = 0; j < elapsedChips.length; j++) {
+      elapsedChips[j].addEventListener('click', function () {
+        var mand = parseInt(mandatoryEl.value, 10) || 60;
+        var v = parseInt(this.getAttribute('data-elapsed'), 10);
+        elapsedEl.value = String(Math.min(v, mand));
+        if (hasResult) render();
+      });
+    }
+    elapsedEl.addEventListener('input', function () { if (hasResult) render(); });
+
+    // 결과가 떠 있으면 바꿀 때마다 바로 다시 계산
+    function liveUpdate() {
+      if (!hasResult) return;
+      var v = validate();
+      if (!v.ok) { result.classList.add('is-hidden'); return; }
+      clearError();
+      syncElapsedRange();
+      render();
+    }
+    var liveEls = form.querySelectorAll('input, select');
+    for (var k = 0; k < liveEls.length; k++) {
+      liveEls[k].addEventListener('input', liveUpdate);
+      liveEls[k].addEventListener('change', liveUpdate);
+    }
+    var simMoney = [removalEl, waivedEl];
+    for (var s = 0; s < simMoney.length; s++) simMoney[s].addEventListener('input', liveUpdate);
+    mandatoryEl.addEventListener('change', syncElapsedRange);
+
+    var resetBtn = $('tco-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        form.reset();
+        applyPreset(activePreset === 'custom' ? 'purifier' : activePreset);
+        hasResult = false;
+        clearError();
+        result.classList.add('is-hidden');
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var text = copyPreviewEl.textContent;
+        function done(ok) {
+          copyStatus.textContent = ok ? '복사됨 ✓' : '복사에 실패했습니다. 위 요약을 길게 눌러 직접 복사하세요.';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () { copyStatus.textContent = ''; }, 3500);
+        }
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback()); });
+        } else {
+          done(fallback());
+        }
+      });
+    }
+
+    syncElapsedRange();
+  }
+
+  if (typeof window !== 'undefined') {
+    window.ApplianceTcoCalc = {
+      calculate: calculate,
+      simulateTermination: simulateTermination,
+      costAt: costAt,
+      normalize: normalize,
+      standardPenalty: standardPenalty,
+      presets: PRESETS,
+      toKoreanWon: toKoreanWon,
+      commaWon: commaWon,
+      buildSummary: buildSummary,
+      init: init
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      calculate: calculate,
+      simulateTermination: simulateTermination,
+      toKoreanWon: toKoreanWon,
+      commaWon: commaWon
+    };
+  }
+})();
+</script>
+</body>
+</html>
