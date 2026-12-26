@@ -1759,24 +1759,29 @@
     }
 
     /* 이벤트 */
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    function doCalculate(scroll) {
       var v = validate();
       if (!v.ok) {
         showError(v.msg, v.el);
         result.classList.add('is-hidden');
         hasResult = false;
         if (v.el && v.el.focus) v.el.focus();
-        return;
+        return false;
       }
       clearError();
       syncElapsedRange();
       var wasHidden = result.classList.contains('is-hidden');
       hasResult = true;
       render();
-      if (wasHidden && result.scrollIntoView) {
+      if (scroll && wasHidden && result.scrollIntoView) {
         try { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* ignore */ }
       }
+      return true;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      doCalculate(true);
     });
 
     presetWrap.addEventListener('click', function (e) {
@@ -1864,6 +1869,10 @@
     }
 
     syncElapsedRange();
+    /* 검증·공유용 딥링크: ?autocalc=1 또는 #calc 로 열면 기본값으로 바로 계산 */
+    if (typeof location !== 'undefined' && (/[?&]autocalc=1(&|$)/.test(location.search || '') || location.hash === '#calc')) {
+      doCalculate(false);
+    }
   }
 
   if (typeof window !== 'undefined') {
