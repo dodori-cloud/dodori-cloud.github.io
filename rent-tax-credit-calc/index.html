@@ -881,6 +881,7 @@
     var reqHouse = root.querySelector('#rtc-req-house');
     var reqAddress = root.querySelector('#rtc-req-address');
     var reqHome = root.querySelector('#rtc-req-home');
+    var hasResult = false; // 한 번 계산한 뒤에는 입력을 바꿀 때마다 바로 다시 계산
 
     function out(name) { return result.querySelector('[data-out="' + name + '"]'); }
     function setOut(name, text) { var n = out(name); if (n) n.textContent = text; }
@@ -1032,6 +1033,7 @@
       }
       clearError();
       var wasHidden = result.classList.contains('is-hidden');
+      hasResult = true;
       render();
       if (wasHidden && result.scrollIntoView) {
         try { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* ignore */ }
@@ -1044,13 +1046,14 @@
       chips[i].addEventListener('click', function () {
         rentEl.value = this.getAttribute('data-rent');
         clearError();
-        if (!result.classList.contains('is-hidden')) render();
+        if (hasResult) render();
       });
     }
 
     // 결과가 떠 있는 상태에서 바꾸면 바로 다시 계산
+    // (값을 지우는 동안에는 결과를 숨기고, 다시 숫자가 들어오면 그대로 보여 준다)
     function liveUpdate() {
-      if (result.classList.contains('is-hidden')) return;
+      if (!hasResult) return;
       if (toNumber(rentEl.value) <= 0) { result.classList.add('is-hidden'); return; }
       render();
     }
@@ -1070,6 +1073,7 @@
         root.reset();
         rentEl.value = '';
         monthsEl.value = '12';
+        hasResult = false;
         clearError();
         result.classList.add('is-hidden');
       });
