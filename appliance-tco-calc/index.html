@@ -651,8 +651,11 @@
   .notes ul { margin: 0; padding-left: 18px; }
   .notes li { margin: 0 0 5px; }
   .notes strong { color: var(--ink-strong); }
+  .notes a { color: var(--blue-dark); text-underline-offset: 2px; overflow-wrap: anywhere; }
 
-  footer.site { text-align: center; padding: 22px 0 36px; font-size: 12px; color: var(--muted); }
+  footer.site { text-align: center; padding: 22px 0 36px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  footer.site p { margin: 0 0 4px; }
+  footer.site .foot-brand { font-weight: 700; color: var(--ink-strong); }
   footer.site a { color: var(--blue-dark); text-underline-offset: 3px; }
 
   @media (max-width: 680px) {
@@ -783,7 +786,7 @@
           </div>
         </div>
       </div>
-      <span class="hint">할부 개월을 고르면 카드사 할부 수수료(원금잔액 기준 간이 계산)를 구매 비용에 더합니다. 일시불이면 무시됩니다.</span>
+      <span class="hint">할부 개월을 고르면 카드사 할부 수수료(간이 추정 · 원금잔액 기준)를 구매 비용에 더합니다. 일시불이면 무시됩니다.</span>
     </section>
 
     <section class="group" aria-label="렌탈 조건">
@@ -864,11 +867,11 @@
           <span class="tco-win is-hidden" id="tco-win-buy">유리</span>
         </div>
         <div class="tco-total-label">총비용 (TCO)</div>
-        <div class="tco-total" data-out="p-total">0원</div>
-        <div class="tco-monthly">월 환산 <b data-out="p-monthly">0원</b></div>
+        <div class="tco-total" data-out="p-total">—</div>
+        <div class="tco-monthly">월 환산 <b data-out="p-monthly">—</b></div>
         <dl class="tco-rows">
           <div><dt>구매가</dt><dd data-out="p-price">—</dd></div>
-          <div><dt data-out="p-interest-label">할부 수수료</dt><dd data-out="p-interest">—</dd></div>
+          <div><dt data-out="p-interest-label">할부 수수료 (간이 추정)</dt><dd data-out="p-interest">—</dd></div>
           <div><dt data-out="p-upkeep-label">유지비</dt><dd data-out="p-upkeep">—</dd></div>
           <div class="row-strong"><dt>합계</dt><dd data-out="p-sum">—</dd></div>
         </dl>
@@ -881,14 +884,14 @@
           <span class="tco-win is-hidden" id="tco-win-rent">유리</span>
         </div>
         <div class="tco-total-label">총비용 (TCO)</div>
-        <div class="tco-total" data-out="r-total">0원</div>
-        <div class="tco-monthly">월 환산 <b data-out="r-monthly">0원</b></div>
+        <div class="tco-total" data-out="r-total">—</div>
+        <div class="tco-monthly">월 환산 <b data-out="r-monthly">—</b></div>
         <dl class="tco-rows">
           <div><dt data-out="r-rent-label">렌탈료</dt><dd data-out="r-rent">—</dd></div>
           <div data-row="r-discount-row" class="is-negative"><dt>제휴카드 할인</dt><dd data-out="r-discount">—</dd></div>
           <div><dt>등록·설치비</dt><dd data-out="r-signup">—</dd></div>
           <div data-row="r-end-row"><dt>만기 인수비·폐기비</dt><dd data-out="r-end">—</dd></div>
-          <div data-row="r-penalty-row"><dt>중도 해지 위약금 (공정위 기준)</dt><dd data-out="r-penalty">—</dd></div>
+          <div data-row="r-penalty-row"><dt>중도 해지 위약금 (공정위 기준 · 월 단위 근사)</dt><dd data-out="r-penalty">—</dd></div>
           <div data-row="r-removal-row"><dt>철거·회수비</dt><dd data-out="r-removal">—</dd></div>
           <div data-row="r-waived-row"><dt>면제 등록·설치비 반환</dt><dd data-out="r-waived">—</dd></div>
           <div class="row-strong"><dt>합계</dt><dd data-out="r-sum">—</dd></div>
@@ -907,7 +910,7 @@
 
     <section class="sim-card" id="sim-card" aria-label="중도 해지 위약금 시뮬레이터">
       <h2>중도 해지 위약금 시뮬레이터</h2>
-      <p class="sim-lead">약정 기간 중 해지하면 위약금이 얼마인지, 지금 해지·일시불 갈아타기가 유리한지 비교합니다.</p>
+      <p class="sim-lead">약정 기간 중 해지하면 위약금이 얼마인지, 지금 해지·일시불 갈아타기가 유리한지 비교합니다. 위약금은 공정거래위원회고시 제2025-14호 기준을 월 단위로 근사해 계산합니다.</p>
 
       <div class="field sim-slider-field">
         <label class="label" for="tco-elapsed">약정 경과 개월 : <span class="sim-elapsed-val" data-out="sim-elapsed-label">12개월 경과 · 잔여 48개월</span></label>
@@ -941,8 +944,8 @@
       </div>
 
       <div class="sim-main">
-        <div class="sim-main-label">지금 해지하면 드는 돈 — 공정위 기준 위약금 + 철거·회수비 + 면제금 반환</div>
-        <div class="sim-big" data-out="sim-std">0원</div>
+        <div class="sim-main-label">지금 해지하면 드는 돈 — 공정위 기준 위약금(월 단위 근사) + 철거·회수비 + 면제금 반환</div>
+        <div class="sim-big" data-out="sim-std">—</div>
         <div class="sim-sub" data-out="sim-std-sub"></div>
 
         <div class="sim-main-label" style="margin-top:14px">통상 위약금 구간 비교 <span class="opt" data-out="sim-band-sub"></span></div>
@@ -976,7 +979,7 @@
             <span class="sim-opt-name">렌탈 계속</span>
             <span class="sim-opt-tag is-hidden" id="sim-keep-best">최저</span>
           </div>
-          <div class="sim-opt-amt" data-out="sim-keep">0원</div>
+          <div class="sim-opt-amt" data-out="sim-keep">—</div>
           <div class="sim-opt-sub" data-out="sim-keep-sub"></div>
         </article>
         <article class="sim-opt" id="sim-opt-exit">
@@ -984,7 +987,7 @@
             <span class="sim-opt-pill">② 지금 해지</span>
             <span class="sim-opt-name">반납 후 종료</span>
           </div>
-          <div class="sim-opt-amt" data-out="sim-exit">0원</div>
+          <div class="sim-opt-amt" data-out="sim-exit">—</div>
           <div class="sim-opt-sub" data-out="sim-exit-sub"></div>
         </article>
         <article class="sim-opt" id="sim-opt-switch">
@@ -993,7 +996,7 @@
             <span class="sim-opt-name">해지 + 새로 구매</span>
             <span class="sim-opt-tag is-hidden" id="sim-switch-best">최저</span>
           </div>
-          <div class="sim-opt-amt" data-out="sim-switch">0원</div>
+          <div class="sim-opt-amt" data-out="sim-switch">—</div>
           <div class="sim-opt-sub" data-out="sim-switch-sub"></div>
         </article>
       </div>
@@ -1054,26 +1057,33 @@
   <section class="notes">
     <h2>계산 공식 · 근거 · 꼭 확인하세요</h2>
     <div class="formula">
-      <strong>일시불 TCO</strong> = 구매가 + 할부 수수료(연 수수료율 × (개월 수+1) ÷ 24 × 구매가) + 연 유지비 × 기간 ÷ 12<br>
+      <strong>일시불 TCO</strong> = 구매가 + 할부 수수료(간이 추정: 연 수수료율 × (개월 수+1) ÷ 24 × 구매가) + 연 유지비 × 기간 ÷ 12<br>
       <strong>렌탈 TCO</strong> = 월 렌탈료 × 기간 − 제휴카드 할인 × 기간 + 등록·설치비 + 만기 인수비·폐기비<br>
-      ※ 비교 기간 &lt; 의무약정이면 조기 해지: 위약금(공정위 기준) + 철거·회수비 + 면제금 반환을 더함<br>
-      <strong>공정위 기준 위약금</strong> = 의무약정 1년 초과: 잔여 의무약정 렌탈료의 10% / 1년 이하: 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액
+      ※ 비교 기간 &lt; 의무약정이면 조기 해지: 위약금(공정거래위원회고시 제2025-14호 기준 · 월 단위 근사) + 철거·회수비 + 면제금 반환을 더함<br>
+      <strong>공정위 기준 위약금 (월 단위 근사)</strong> = 의무약정 1년 초과: 잔여 의무약정 렌탈료의 10% / 1년 이하: 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액<br>
+      ※ 이 계산기는 경과·잔여 기간을 정수 개월로 계산하는 <strong>월 단위 근사</strong>입니다. 고시 원문의 잔여월 임대료 = 월 임대료 × (의무사용일수 − 실제사용일수) ÷ 30(일할)과는 소액 차이가 날 수 있습니다.
     </div>
     <ul>
-      <li><strong>근거:</strong> 공정거래위원회 「소비자분쟁해결기준」 장기 물품대여서비스업(정수기·공기청정기·비데·안마의자·제습기 등) — 소비자 귀책사유 해지 시 의무사용기간 1년 초과는 잔여월 임대료 10%, 1년 이하는 잔여월 임대료 30%와 임대료 총합 10% 중 적은 금액. 잔여월 임대료 = 월 임대료 × (의무사용일수 − 실제사용일수) ÷ 30.</li>
+      <li><strong>근거:</strong> 공정거래위원회고시 제2025-14호(2025.12.18 시행) 「소비자분쟁해결기준」 장기 물품대여서비스업(정수기·공기청정기·비데·안마의자·제습기 등) — 소비자 귀책사유 해지 시 의무사용기간 1년 초과는 잔여월 임대료 10%, 1년 이하는 잔여월 임대료 30%와 임대료 총합 10% 중 적은 금액. 고시의 잔여월 임대료는 월 임대료 × (의무사용일수 − 실제사용일수) ÷ 30(일할)이지만, 이 계산기는 <strong>월 단위 근사</strong>(정수 개월 기준)로 계산합니다.</li>
       <li><strong>철거·회수비:</strong> 중도 해지 시 철거비용 등은 소비자가 부담하되 약관·계약서에 명시·고지된 경우에 한합니다. 「정수기임대차(렌탈) 표준약관」(제10052호)상 계약 만료 후 철거비는 사업자 부담, 설치·운송비도 사업자 부담입니다(공정위 2021년 렌탈사 약관 시정).</li>
       <li><strong>면제금 반환:</strong> 장기유지 조건으로 가입하며 면제(할인)받은 금액이 있으면 중도 해지 시 잔존기간에 해당하는 금액을 일할 계산해 반환합니다.</li>
       <li><strong>통상 10~30% 구간:</strong> 소비자분쟁해결기준·분쟁조정 사례에서 비교하는 범위입니다. 실제 위약금은 계약서 약관이 우선하며, 잔여 렌탈료 전액(100%)을 위약금으로 요구하는 조항은 공정위가 불공정약관으로 시정한 사례가 있습니다.</li>
-      <li><strong>할부 수수료</strong>는 원금잔액 기준 간이 계산입니다. 카드사·할부 조건(부분 무이자 등)에 따라 달라집니다. 일시불·즉시할인과 총액을 비교하세요.</li>
+      <li><strong>할부 수수료 (간이 추정):</strong> 원금잔액 기준 간이 계산입니다. 카드사·할부 조건(부분 무이자 등)에 따라 달라집니다. 일시불·즉시할인과 총액을 비교하세요.</li>
       <li><strong>추정치 안내:</strong> 가전 유형별 예시값은 시중 조건을 참고한 임의 예시이며 특정 업체의 견적이 아닙니다. 약관·할인·설치비·만기 조건은 제조사·렌탈사마다 다르므로 실제 계약서·약관과 렌탈사 고객센터에서 확인하세요.</li>
-      <li>이 계산기는 중립적인 비교·참고용 도구이며 법률·투자 자문이 아닙니다. 위약금 분쟁 시 한국소비자원(1372) 상담을 받을 수 있습니다.</li>
+      <li><strong>공식 상담·기준 링크:</strong> <a href="https://www.ccn.go.kr/" target="_blank" rel="noopener noreferrer">1372 소비자상담센터</a> · <a href="https://www.kca.go.kr/odr/cm/in/rsltnCrtral.do" target="_blank" rel="noopener noreferrer">한국소비자원 소비자분쟁해결기준</a></li>
+      <li>이 계산기는 중립적인 비교·참고용 도구이며 법률·투자 자문이 아닙니다. 위약금 분쟁 시 <a href="https://www.ccn.go.kr/" target="_blank" rel="noopener noreferrer">1372 소비자상담센터</a> 상담을 받을 수 있습니다.</li>
       <li>입력한 값은 서버로 전송·저장되지 않고 브라우저 안에서만 계산됩니다.</li>
     </ul>
   </section>
 </main>
 
 <footer class="site">
-  <div class="wrap">© 2026 생활 계산기 · <a href="../">다른 계산기 보기</a></div>
+  <div class="wrap">
+    <p class="foot-brand">운영: Wellbuy Note Studio (wellbuy.note)</p>
+    <p>무료 생활 계산기 프로젝트 · 문의·오류 제보는 <a href="https://dodori-cloud.github.io/" target="_blank" rel="noopener noreferrer">생활 계산기 허브</a> 또는 <a href="https://www.threads.com/@wellbuy.note" target="_blank" rel="noopener noreferrer">Threads @wellbuy.note</a>로 남겨 주세요. 개인정보는 수집하지 않습니다.</p>
+    <p>향후 제휴 링크가 포함될 수 있으며, 현재는 정보 제공·시뮬레이션 목적의 무료 도구입니다. 실제 계약 조건과 약관은 각 브랜드 공식 견적서를 확인하세요.</p>
+    <p>© 2026 생활 계산기 · <a href="../">다른 계산기 보기</a></p>
+  </div>
 </footer>
 
 <script>
@@ -1380,7 +1390,7 @@
         ? '할부 ' + n.installmentMonths + '개월 연 ' + n.installmentRate + '%'
         : '일시불'));
     L.push('· 일시불: ' + commaWon(p.total) + ' (월 ' + commaWon(p.monthly) + ') = 구매 ' + commaWon(p.price)
-      + (p.interest > 0 ? ' + 할부 수수료 ' + commaWon(p.interest) : '')
+      + (p.interest > 0 ? ' + 할부 수수료(간이 추정) ' + commaWon(p.interest) : '')
       + ' + 유지비 ' + commaWon(p.upkeep));
     var rentParts = '렌탈료 ' + commaWon(r.rentPaid);
     if (r.discount > 0) rentParts += ' − 제휴카드 할인 ' + commaWon(r.discount);
@@ -1400,7 +1410,7 @@
     }
     if (t.remaining > 0) {
       L.push('※ ' + t.elapsed + '개월 경과 해지 시 추정 부담 ' + commaWon(t.exitNow)
-        + ' (공정위 기준 위약금 ' + commaWon(t.standard) + ' + 철거·회수비 ' + commaWon(t.removalFee)
+        + ' (공정위 제2025-14호 기준 위약금 · 월 단위 근사 ' + commaWon(t.standard) + ' + 철거·회수비 ' + commaWon(t.removalFee)
         + (t.waivedReturn > 0 ? ' + 면제금 반환 ' + commaWon(t.waivedReturn) : '') + ')');
     } else {
       L.push('※ 의무약정 ' + n.mandatory + '개월을 채워 위약금은 없습니다.');
@@ -1575,10 +1585,10 @@
       setOut('p-monthly', commaWon(p.monthly));
       setOut('p-price', commaWon(p.price));
       if (p.interest > 0) {
-        setOut('p-interest-label', '할부 수수료 (' + n.installmentMonths + '개월 · 연 ' + n.installmentRate + '%)');
+        setOut('p-interest-label', '할부 수수료 (간이 추정 · ' + n.installmentMonths + '개월 · 연 ' + n.installmentRate + '%)');
         setOut('p-interest', commaWon(p.interest));
       } else {
-        setOut('p-interest-label', '할부 수수료');
+        setOut('p-interest-label', '할부 수수료 (간이 추정)');
         setOut('p-interest', '0원 (일시불)');
       }
       setOut('p-upkeep-label', '유지비 (' + h + '개월 · 연 ' + commaWon(n.upkeep) + ')');
@@ -1596,7 +1606,7 @@
       show(row('r-end-row'), !r.earlyExit);
       setOut('r-end', commaWon(r.endFee));
       show(row('r-penalty-row'), r.earlyExit);
-      setOut('r-penalty', commaWon(r.penalty) + (n.mandatory > 12 ? ' (10% 기준)' : ' (1년 이하 기준)'));
+      setOut('r-penalty', commaWon(r.penalty) + (n.mandatory > 12 ? ' (10% 기준 · 월 단위 근사)' : ' (1년 이하 기준 · 월 단위 근사)'));
       show(row('r-removal-row'), r.earlyExit);
       setOut('r-removal', commaWon(r.removalFee));
       show(row('r-waived-row'), r.earlyExit && r.waivedReturn > 0);
@@ -1605,7 +1615,7 @@
 
       // 조기 해지 / 약정 초과 안내
       if (r.earlyExit) {
-        var txt = '비교 기간 ' + h + '개월이 의무약정 ' + n.mandatory + '개월보다 짧아 중도 해지 기준을 렌탈 비용에 포함했습니다: 공정위 기준 위약금 '
+        var txt = '비교 기간 ' + h + '개월이 의무약정 ' + n.mandatory + '개월보다 짧아 중도 해지 기준을 렌탈 비용에 포함했습니다: 공정거래위원회고시 제2025-14호 기준 위약금(월 단위 근사) '
           + commaWon(r.penalty) + ' + 철거·회수비 ' + commaWon(r.removalFee);
         if (r.waivedReturn > 0) txt += ' + 면제금 반환 ' + commaWon(r.waivedReturn);
         txt += '. 아래 위약금 시뮬레이터에서 경과 개월을 바꿔 볼 수 있습니다.';
@@ -1698,7 +1708,7 @@
       var pctText = n.mandatory > 12 ? '10%' : '30%·10% 중 적은 금액';
       setOut('sim-std', commaWon(t.exitNow));
       setOut('sim-std-sub', '잔여 ' + t.remaining + '개월 렌탈료 ' + commaWon(t.remainingRent) + '의 ' + pctText
-        + ' (' + commaWon(t.standard) + ') + 철거·회수비 ' + commaWon(t.removalFee)
+        + ' (' + commaWon(t.standard) + ', 월 단위 근사 · 공정거래위원회고시 제2025-14호) + 철거·회수비 ' + commaWon(t.removalFee)
         + (t.waivedReturn > 0 ? ' + 면제금 반환 ' + commaWon(t.waivedReturn) : '')
         + ' = ' + commaWon(t.exitNow));
 
@@ -1712,8 +1722,8 @@
       out('sim-p30-bar').style.width = '100%';
       show(out('sim-p10-tag'), n.mandatory > 12);
       setOut('sim-band-note', n.mandatory > 12
-        ? '10~30% 구간은 렌탈사 약관·분쟁조정 사례에서 비교하는 통상 범위입니다. 공정위 소비자분쟁해결기준 기준은 10%(‘기준’ 표시)이고, 계약서 약관의 실제 위약금 조항이 우선합니다.'
-        : '의무약정이 1년 이하라 공정위 기준은 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액입니다(현재 기준 ' + commaWon(t.standard) + '). 10~30%는 통상 비교 구간이며 계약서 약관이 우선합니다.');
+        ? '10~30% 구간은 렌탈사 약관·분쟁조정 사례에서 비교하는 통상 범위입니다. 공정위 소비자분쟁해결기준(공정거래위원회고시 제2025-14호) 기준 10%(‘기준’ 표시)를 월 단위로 근사한 값이고, 계약서 약관의 실제 위약금 조항이 우선합니다.'
+        : '의무약정이 1년 이하라 공정위 기준(공정거래위원회고시 제2025-14호 · 월 단위 근사)은 잔여 렌탈료 30%와 총 렌탈료 10% 중 적은 금액입니다(현재 기준 ' + commaWon(t.standard) + '). 10~30%는 통상 비교 구간이며 계약서 약관이 우선합니다.');
 
       setOut('sim-keep', commaWon(t.keepNet));
       setOut('sim-keep-sub', '잔여 ' + t.remaining + '개월 × 월 ' + commaWon(t.perMonthNet)
